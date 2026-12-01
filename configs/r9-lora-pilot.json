@@ -1,0 +1,21 @@
+{
+  "model": "runs/models/Qwen2.5-Coder-7B-Instruct",
+  "pairs_file": "runs/round9/pairs.jsonl",
+  "train_examples": 598,
+  "dropped_over_max_len": 2,
+  "token_p50": 870,
+  "token_p90": 1499,
+  "max_len": 3072,
+  "epochs": 1.0,
+  "lr": 0.0001,
+  "lora_r": 32,
+  "lora_alpha": 64,
+  "lora_dropout": 0.05,
+  "batch_size": 1,
+  "grad_accum": 16,
+  "load_4bit": true,
+  "max_hours": 0.55,
+  "pilot": true,
+  "prompt": "round9_common.edit_messages",
+  "target": "asm"
+}

@@ -219,16 +219,29 @@ Reading guide: every number below comes from a paper abstract or project page I 
    9.2.5. Should the model ask clarifying questions when a spec is ambiguous?
    9.2.6. Which machine has the 3090, and can the box reach it?
 
-## 10. Next steps
+## 10. Execution-feedback repair loop
 
-10.1. You: answer 9.2.1 to 9.2.4 and mark up this note.
-10.2. Build the harness on the box: compile sweep, normalization, Unicorn runner, pass@k scorer.
-10.3. Build baseline D (NL -> C -> gcc) with a local open model and score it on HumanEval-C and MBPP-C.
-10.4. Dataset v0: ExeBench executable subset with generated specs and the adequacy filter.
-10.5. E0 and E1 on the 3090, starting with the 1.5B model.
-10.6. Decide on RL or the compiler-in-the-loop stage, using the SuperCoder recipe as the reference.
+10.1. Idea: when a candidate fails in the Unicorn emulator, give the model the failing input, expected versus actual output, and the faulting instruction or address, then allow one or two patch attempts of about 10 to 20 tokens instead of resampling from scratch.
 
-## 11. References
+10.2. Why it fits E2M: we already verify candidates by emulation, so the failure details are already in hand. Near-miss programs could become wins cheaply, and short repair prompts should help unique wins per GPU-hour.
+
+10.3. Cheap first experiment: take failed candidates from the round 8 and 9 logs that fail assemble-and-test or checker v3.1, run two repair attempts with the untrained 7B, and count newly verified wins. This should be GPU-light.
+
+10.4. Kill criterion: fewer than three new v3.1-verified wins, or any false accepts.
+
+10.5. Source and caveat: inspired by https://x.com/superalesha/status/2127470584405565897, a bare-metal x86-64 assembly system in which a CPU fault is traced back to the LLM, which then patches the faulting line. Those are the author's own unverified claims; this is inspiration only.
+
+## 11. Next steps
+
+11.1. You: answer 9.2.1 to 9.2.4 and mark up this note.
+11.2. Build the harness on the box: compile sweep, normalization, Unicorn runner, pass@k scorer.
+11.3. Build baseline D (NL -> C -> gcc) with a local open model and score it on HumanEval-C and MBPP-C.
+11.4. Dataset v0: ExeBench executable subset with generated specs and the adequacy filter.
+11.5. E0 and E1 on the 3090, starting with the 1.5B model.
+11.6. Decide on RL or the compiler-in-the-loop stage, using the SuperCoder recipe as the reference.
+11.7. After the next evaluation round, run the cheap execution-feedback repair-loop pilot in section 10.
+
+## 12. References
 
 Code generation and benchmarks
 - Codex / HumanEval: https://arxiv.org/abs/2107.03374

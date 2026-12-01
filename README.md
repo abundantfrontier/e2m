@@ -43,6 +43,7 @@ configs, small data and the results behind them.
 - Round 6: done ([results](results/round6/SUMMARY.md)).
 - Round 7: done ([results](results/round7/SUMMARY.md)).
 - Round 8: done ([results](results/round8/SUMMARY.md)).
+- Round 9: done ([results](results/round9/SUMMARY.md)).
 
 Headline (round 4, held-out, 78 tasks, greedy pass@1 unless noted):
 
@@ -111,14 +112,14 @@ Repair loops (k = 8, R = 3) on the held-out set:
 | loop-asm-distill-7b-v2-heldout-c-then-asm (partial, of 78) | asm-distill-7b-v2 | 5b | 10 | 4/10 | — |
 | loop-c-only-7b-heldout | c-only-7b | 6 | 78 | 64/78 | 69/78 |
 
-Beating the best of five compiler settings on programs that already pass (round 8; decision: Partial). Size wins are strictly smaller; speed wins are at most 0.9x the executed instructions. Counts are after the post-run audit, which re-checked every win on wider input families and removed 2 of 68 as wrong (the run's own counts are in its SUMMARY.md).
+Beating the best of five compiler settings on programs that already pass (round 9; decision: Partial). Size wins are strictly smaller; speed wins are at most 0.9x the executed instructions. Every win passes all tests and a 5,000-input differential re-check. Round 9 search wins include round-8 search wins re-verified under checker v3.1 (the Search column adds the two; the Either column counts each task once).
 
-| Set | Goal | Tasks | Model wins | Search wins | Either | Median ratio of the wins |
+| Set | Goal | Tasks | Model wins | Search wins | Either | Median ratio (either) |
 |---|---|---:|---:|---:|---:|---:|
-| heldout | size | 73 | 2 | 36 | 38 | 0.915 |
-| heldout | speed | 73 | 1 | 3 | 4 | 0.877 |
-| val | size | 77 | 0 | 12 | 12 | 0.911 |
-| val | speed | 77 | 0 | 1 | 1 | 0.705 |
+| heldout | size | 73 | 15 | 41 | 48 | 0.913 |
+| heldout | speed | 73 | 1 | 3 | 4 | 0.888 |
+| val | size | 77 | 8 | 15 | 21 | 0.909 |
+| val | speed | 77 | 6 | 3 | 7 | 0.705 |
 
 Validation (90 tasks) numbers, size and instruction ratios, and GPU hours are in
 each round's `results/<round>/SUMMARY.md` and `RESULTS.json`.
@@ -255,4 +256,4 @@ Each report has a "How to cite" section with BibTeX. For the project as a whole:
 }
 ```
 
-<sub>Last synced results as of 2026-11-27.</sub>
+<sub>Last synced results as of 2026-11-30.</sub>

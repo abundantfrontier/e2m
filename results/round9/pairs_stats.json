@@ -1,0 +1,35 @@
+{
+ "train_tasks_searched": 144,
+ "train_tasks_with_steps": 106,
+ "train_steps": {
+  "size": 211,
+  "speed": 188
+ },
+ "val_listings": 65,
+ "val_accepted": 53,
+ "pairs": {
+  "train/train-search/size/intermediate": 568,
+  "train/train-search/size/final": 304,
+  "train/train-search/size/step": 137,
+  "train/train-search/speed/intermediate": 249,
+  "train/train-search/speed/step": 112,
+  "train/train-search/speed/final": 163,
+  "val/r8-search/size/final": 48,
+  "val/r8-search/speed/final": 19,
+  "val/r7-search/size/final": 29,
+  "val/r7-search/speed/final": 28,
+  "val/r7-model/size/final": 13,
+  "val/r7-model/speed/final": 2
+ },
+ "held_out_tasks_in_pairs": 0,
+ "total_pairs": 1672,
+ "by_split": {
+  "train": 1533,
+  "val": 139
+ },
+ "by_goal": {
+  "size": 1099,
+  "speed": 573
+ },
+ "tasks": 132
+}

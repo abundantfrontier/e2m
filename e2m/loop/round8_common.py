@@ -46,7 +46,10 @@ def checker(task, seed: int = 0, **kw) -> Checker3:
     """one Checker3 per task per process (the input pool is the expensive part)"""
     k = f"{task.id}:{seed}"
     if k not in _CHECKERS:
-        _CHECKERS[k] = Checker3(task, oracle_image(task), seed=seed, consensus=consensus_images(task), **kw)
+        cls = Checker3
+        if os.environ.get("E2M_CHECKER") == "v3.1":  # round 9
+            from e2m.harness.diff31 import Checker31 as cls
+        _CHECKERS[k] = cls(task, oracle_image(task), seed=seed, consensus=consensus_images(task), **kw)
     return _CHECKERS[k]
 
 

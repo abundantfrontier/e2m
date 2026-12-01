@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2M technical report 9: A coverage-guided checker, then beating the compiler again: 42 verified held-out wins, two audit failures (living paper) · Abundant Frontier Institute</title>
+<meta name="description" content="Living technical report: checker v3 is gated on the 19 known-wrong round-7 wins, then a CPU search and a 1 GPU-hour untrained 7B try again to beat the best of five compiler settings. Held-out has 42 verified wins out of 73 task-goals in either source, but two search size claims fail the held-back audit, so the pre-registered decision is Partial.">
+<meta name="citation_title" content="A coverage-guided checker, then beating the compiler again: 42 verified held-out wins, two audit failures">
+<meta name="citation_author" content="Wilson, Boyd">
+<meta name="citation_publication_date" content="2026/11/27">
+<meta name="citation_technical_report_institution" content="Abundant Frontier Institute">
+<meta name="citation_technical_report_number" content="Revision 1">
+<meta name="citation_public_url" content="https://abundantfrontier.org/lab/e2m/report-9/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+<a class="brand" href="https://abundantfrontier.org/"><span class="e">🌾</span><span>Abundant Frontier Institute</span></a>
+<div class="nav-links"><a href="/lab/">Lab</a><a href="../concept/index.html" >Concept paper</a><a href="../report-1/index.html" >Technical report 1</a><a href="../report-2/index.html" >Technical report 2</a><a href="../report-3/index.html" >Technical report 3</a><a href="../report-4/index.html" >Technical report 4</a><a href="../report-5/index.html" >Technical report 5</a><a href="../report-6/index.html" >Technical report 6</a><a href="../report-7/index.html" >Technical report 7</a><a href="../report-8/index.html" >Technical report 8</a><a href="../report-9/index.html" class="cur">Technical report 9</a><span class="badge">Working paper</span></div>
+</div></nav>
+<main class="page">
+<header class="title">
+<div class="kicker">Technical report · ninth work product</div>
+<h1>A coverage-guided checker, then beating the compiler again: 42 verified held-out wins, two audit failures</h1>
+<p class="sub">Technical report 9 of the <em>E2M</em> program. It covers round 8, the third round in a row with no training. Round 8 first required a stronger equivalence checker to reject the 19 known-wrong wins from <a href="../report-8/index.html">report 8</a>, then re-checked every round-7 bar and win, and searched again under that checker. An untrained 7B got at most 1 GPU hour, and only on near-misses.</p>
+<p class="byline"><strong>Boyd Wilson</strong>, Abundant Frontier Institute and Omnibond Systems</p>
+<p class="meta">Living paper · Revision 1 · Last updated 27 November 2026 · Companion to the <a href="../concept/index.html">E2M concept paper</a> and technical reports <a href="../report-1/index.html">1</a>, <a href="../report-2/index.html">2</a>, <a href="../report-3/index.html">3</a>, <a href="../report-4/index.html">4</a>, <a href="../report-5/index.html">5</a>, <a href="../report-6/index.html">6</a>, <a href="../report-7/index.html">7</a> and <a href="../report-8/index.html">8</a> · All results are from one 24 GB RTX 3090 workstation · Code and data: <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a> · Weights: <a href="https://huggingface.co/AbundantFrontierInstitute/e2m">huggingface.co/AbundantFrontierInstitute/e2m</a> (no new weights this round)</p>
+</header>
+
+<div class="draftbar"><b>Working paper.</b> You may cite it; see <a href="#cite">How to cite</a>. The numbers come from <code>runs/round8/SUMMARY.md</code>, <code>RESULTS.json</code>, <code>audit.json</code>, <code>erratum_round7.md</code>, <code>failure_analysis.md</code>, <code>gpu_hours.jsonl</code> and <code>logs/round8.done</code>. The decision rule and stage plan come from <code>BRIEF-round8.md</code>, written before the run. No figure was re-scored or rounded for this page.</div>
+
+<div class="abstract"><h2>Abstract</h2>
+<p><a href="../report-8/index.html">Report 8</a> showed that a blind search, and to a lesser extent an untrained 7B, could beat the best of five compiler settings on programs that already pass, but that the first checker had missed 19 bad variants. Round 8 was the follow-up: build a checker those 19 cannot pass, re-validate round 7 with it, and try again. It used 1.01 of a 1.0 GPU-hour cap. There was no training.</p>
+<ol>
+<li><strong>Checker v3 passed its gate.</strong>
+<ul>
+<li>It adds coverage-guided inputs, late-event arrays, wide-int and digit-rich stress, argument-dependence pairs, an output-diversity guard, and an undefined-behavior filter that drops inputs on which compiled references disagree with the gcc <code>-O2</code> oracle.</li>
+<li>The gate required rejecting all 19 known-wrong round-7 wins and accepting all 10 equivalent pairs. It did both (19/19 and 10/10). Of 45 audited round-7 wins, 43 still pass.</li>
+</ul></li>
+<li><strong>Round 7 over-claimed under v3.</strong>
+<ul>
+<li>Every round-7 bar and claimed win was re-checked. Nine bars were replaced by the next-best compile that v3 accepts.</li>
+<li>Held-out size stands at 25 of 31 claimed task-goals, and held-out speed at 3 of 7. Validation size stands at 7 of 11, and validation speed at 6 of 12.</li>
+</ul></li>
+<li><strong>Held-out has 42 verified wins against a 30-win bar, but the decision is Partial.</strong>
+<ul>
+<li>On the 73 held-out pass-set tasks, 38 beat the best-compiler size bar (2 from the model, 36 from search; median ratio 0.915) and 4 beat the speed bar (1 from the model, 3 from search; median ratio 0.877). Those 42 are task-goals from either source, after the final checks.</li>
+<li>The pre-registered win rule required at least 30 held-out verified wins, zero held-out claims failing the final checks, and at least 5 held-out speed wins that llvm-mca also rates better on both znver3 and skylake.</li>
+<li>The win count clears 30. Two of 68 claimed wins failed the held-back audit, both search size claims. Only 2 held-out speed wins also improve llvm-mca on both CPUs. So the decision is <strong>Partial</strong>.</li>
+</ul></li>
+<li><strong>Search again did most of the work. The untrained 7B is not kept under the pre-registered rule.</strong>
+<ul>
+<li>The model added 3 unique held-out wins (<code>he24_largest_divisor</code> and <code>he77_iscube</code> on size, <code>he60_sum_to_n</code> on speed) in 1.01 GPU hours, or 2.97 unique wins per GPU hour. The keep rule was at least 3 per GPU hour, so the model is not kept.</li>
+<li>On the validation pass set (77 tasks), all 13 wins (12 size, 1 speed) came from search.</li>
+<li>Eleven claims that used <code>-mpopcnt</code>, <code>-mlzcnt</code> or <code>-mbmi</code> all verified. They are reported separately and do not count as baseline wins.</li>
+</ul></li>
+</ol>
+</div>
+
+<nav class="toc" aria-label="Contents"><div class="toc-title">Contents</div><ol>
+<li><a href="#s1"><span class="n">1</span>Goals recap</a></li>
+<li><a href="#s2"><span class="n">2</span>Method</a></li>
+<li><a href="#s3"><span class="n">3</span>Round 7 erratum</a></li>
+<li><a href="#s4"><span class="n">4</span>Results</a></li>
+<li><a href="#s5"><span class="n">5</span>Held-back audit and decision</a></li>
+<li><a href="#s6"><span class="n">6</span>Compute used</a></li>
+<li><a href="#s7"><span class="n">7</span>Limitations and caveats</a></li>
+<li><a href="#s8"><span class="n">8</span>What is public</a></li>
+<li><a href="#s9"><span class="n">9</span>Open questions</a></li>
+<li><a href="#cite"><span class="n"></span>How to cite</a></li>
+<li><a href="#revhist"><span class="n"></span>Revision history</a></li>
+</ol></nav>
+
+<h2 id="s1"><span class="n">1</span>Goals recap <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<p>Round 7, in <a href="../report-8/index.html">report 8</a>, showed both a real compiler-beating result and a checker failure. After a post-run audit, 19 claimed wins were wrong. Round 8, approved before it ran, had three jobs: make a checker that rejects those 19 without rejecting equivalent rewrites, publish an erratum for round 7, and try again to beat the same compiler portfolio under the new checker.</p>
+<p>The decision rule was fixed in <code>BRIEF-round8.md</code> before the run:</p>
+<ul>
+<li><strong>Win:</strong> at least 30 held-out verified wins, no held-out claim failing the final checks, and at least 5 held-out speed wins that llvm-mca also rates better on both znver3 and skylake.</li>
+<li><strong>No win:</strong> fewer than 10 held-out verified wins.</li>
+<li><strong>Partial:</strong> anything else.</li>
+</ul>
+<p>The untrained 7B is worth keeping if it adds at least 3 unique wins per GPU hour. ISA-extension jobs (<code>-mpopcnt</code>, <code>-mlzcnt</code>, <code>-mbmi</code>, plus tzcnt rewrites) are reported separately and never count as baseline wins. There was no training in this round.</p>
+
+<h2 id="s2"><span class="n">2</span>Method <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<h3 id="s2-1"><span class="n">2.1</span>Pass set, bar and checker <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h3>
+<p>The pass set is the same one used in report 8: 73 held-out tasks and 77 validation tasks whose reference programs already pass the tests. The bar on each task and goal is still the best of five compiler settings of the available C (gcc <code>-O2</code>, <code>-O3</code>, <code>-Os</code>; clang <code>-O2</code>, <code>-Oz</code>). A size win is strictly smaller than that bar. A speed win is at most 0.9× the bar's retired-instruction count, as before.</p>
+<p>Acceptance for a candidate in this round is the hidden tests plus 2,000 coverage-guided, undefined-behavior-filtered inputs from checker v3 (<code>e2m/harness/diff3.py</code>). A final listing needs 5,000 such inputs. Selection covers 100% of the basic-block edges the input pool discovered.</p>
+<h3 id="s2-2"><span class="n">2.2</span>Stages <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h3>
+<p>The pipeline is <code>e2m/loop/round8_run.sh</code>:</p>
+<ul>
+<li><strong>A. Checker gate (CPU).</strong> v3 must reject all 19 known-wrong round-7 wins and accept all 10 equivalent pairs. If the gate fails, the run stops after B.</li>
+<li><strong>B. Re-validate round 7 (CPU).</strong> Every round-7 bar and claimed win is re-checked with v3. A failing bar is replaced by the next-best compile that v3 accepts. The result is <code>erratum_round7.md</code>.</li>
+<li><strong>C. Search (CPU, 6 hour wall cap).</strong> Starts from all five compiler listings of the bar's C, the bar itself, and the round-7 wins that survived B. New moves include push/pop constants, lea folding, register and constant reuse, one-operand mul, and dead-store and dead-flag elimination, plus restarts and annealing. Improvements need v3 at 2,000 inputs; a final listing needs 5,000.</li>
+<li><strong>D. Model (GPU, at most 1.0 hour).</strong> Runs only if search leaves at least 15 held-out near-misses (a candidate that passed the old checks but v3 rejected, or a speed result at or below 0.99× the bar). The model is the untrained Qwen2.5-Coder-7B-Instruct in 4-bit, with <code>k = 8</code> and one refinement round. Prompts include trick hints and the rejected candidate with its counterexample. This is the only stage that takes the workstation GPU lock.</li>
+<li><strong>E. Audit and summary (CPU).</strong> Every claimed win is re-checked on 5,000 fresh v3 inputs and on 5,000 inputs from a held-back generator, <code>e2m/harness/diff_holdout.py</code>, written before any round-8 candidate existed. llvm-mca is also run on znver3 and skylake.</li>
+</ul>
+<p>Stage A passed: 19/19 known-wrong wins rejected, 10/10 equivalent pairs accepted, 43/45 audited round-7 wins still accepted. The two audited wins v3 now rejects are search <code>he24_largest_divisor</code> size (candidate hits the instruction limit; reference returns 1) and search <code>mbpp100_next_palindrome</code> size (instruction limit; reference returns 1000000000001). Stage C left 85 held-out near-misses, so stage D ran.</p>
+
+<h2 id="s3"><span class="n">3</span>Round 7 erratum <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<p>Stage B re-checked 150 tasks. Nine bars failed v3 and were replaced. Six of those nine, including both goals on <code>mbpp47_fact_div_last_digit</code>, <code>mbpp45_array_gcd</code> and <code>exebench_delta_AT_b6ca07e07493</code>, failed because the old bar disagreed with the reference on a concrete input. The other three failed by hitting the instruction limit (<code>exebench_ehnlc_strncmp_9353c4ce09ba</code> on both goals, and the previous size bar on <code>he114_min_subarray_sum</code> was also replaced).</p>
+<p>Round-7 claimed wins under v3:</p>
+<div class="tw"><table><caption>Table 1. Round-7 claimed task-goals that still stand under checker v3. Source: <code>runs/round8/erratum_round7.md</code>.</caption><thead><tr><th>Set / goal</th><th class="num">Claimed</th><th class="num">Stand under v3</th><th>Rejected by v3</th></tr></thead><tbody>
+<tr><td>held-out / size</td><td class="num">31</td><td class="num">25</td><td>model: <code>he3_below_zero</code>; search: <code>he114_min_subarray_sum</code>, <code>he131_odd_digit_product</code>, <code>he24_largest_divisor</code>, <code>he75_is_multiply_prime</code>, <code>mbpp100_next_palindrome</code>, <code>mbpp151_is_coprime</code></td></tr>
+<tr><td>held-out / speed</td><td class="num">7</td><td class="num">3</td><td>search: <code>he100_make_a_pile</code>, <code>he120_k_largest</code>, <code>he152_compare_scores</code>, <code>he85_sum_even_odd_idx</code></td></tr>
+<tr><td>validation / size</td><td class="num">11</td><td class="num">7</td><td>search: <code>exebench_az_paragraph_num_lines_23afebeee5fd</code>, <code>exebench_checkmd5_f5e6fad22803</code>, <code>exebench_delta_AT_b6ca07e07493</code>, <code>exebench_ehstrnlen_ad3e8426bbc9</code></td></tr>
+<tr><td>validation / speed</td><td class="num">12</td><td class="num">6</td><td>model: <code>exebench_CmpDoubles_1153267d175b</code>; search: <code>exebench_az_paragraph_num_lines_23afebeee5fd</code>, <code>exebench_checkmd5_f5e6fad22803</code>, <code>exebench_delta_AT_b6ca07e07493</code>, <code>exebench_ehnlc_strncmp_9353c4ce09ba</code>, <code>exebench_ehstrnlen_ad3e8426bbc9</code></td></tr>
+</tbody></table></div>
+<p>The published erratum is in the public repository at <code>results/round8/erratum_round7.md</code>.</p>
+
+<h2 id="s4"><span class="n">4</span>Results <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<h3 id="s4-1"><span class="n">4.1</span>Headline <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h3>
+<p>Tables 2 and 3 count verified wins after the 5,000-input v3 re-check and the held-back audit. "Either" counts a task once if the model, search, or both beat the bar.</p>
+<div class="tw"><table><caption>Table 2. Held-out verified wins against the best-compiler bar (73 tasks). Source: <code>runs/round8/SUMMARY.md</code> and the <code>audit.compiler_beat_audited</code> block of <code>RESULTS.json</code>.</caption><thead><tr><th>Goal</th><th class="num">Model</th><th class="num">Search</th><th class="num">Either</th><th class="num">Median ratio</th><th class="num">llvm-mca better (both CPUs)</th></tr></thead><tbody>
+<tr><td>size</td><td class="num">2</td><td class="num">36</td><td class="num">38</td><td class="num">0.915</td><td class="num">3</td></tr>
+<tr><td>speed</td><td class="num">1</td><td class="num">3</td><td class="num">4</td><td class="num">0.877</td><td class="num">2</td></tr>
+</tbody></table></div>
+<div class="tw"><table><caption>Table 3. Validation verified wins against the best-compiler bar (77 tasks). Same sources as Table 2.</caption><thead><tr><th>Goal</th><th class="num">Model</th><th class="num">Search</th><th class="num">Either</th><th class="num">Median ratio</th><th class="num">llvm-mca better (both CPUs)</th></tr></thead><tbody>
+<tr><td>size</td><td class="num">0</td><td class="num">12</td><td class="num">12</td><td class="num">0.911</td><td class="num">3</td></tr>
+<tr><td>speed</td><td class="num">0</td><td class="num">1</td><td class="num">1</td><td class="num">0.705</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p>The 42 held-out verified wins are the 38 size task-goals plus the 4 speed task-goals. Search claimed 38 held-out size wins before the audit and kept 36. The model's held-out claims (2 size, 1 speed) all survived.</p>
+<p>The three held-out size wins whose llvm-mca estimate is better on both znver3 and skylake are search <code>he102_choose_num</code>, <code>he131_odd_digit_product</code> and <code>he76_is_simple_power</code>. The two held-out speed wins with that property are search <code>he100_make_a_pile</code> and <code>he64_vowels_count</code>. The other two held-out speed wins, search <code>mbpp100_next_palindrome</code> and model <code>he60_sum_to_n</code>, are faster in retired instructions than the bar but are not rated faster by llvm-mca on both CPUs.</p>
+<h3 id="s4-2"><span class="n">4.2</span>Wins only the model found <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h3>
+<p>Three held-out wins come only from the untrained 7B: size on <code>he24_largest_divisor</code> and <code>he77_iscube</code>, and speed on <code>he60_sum_to_n</code>. There are no model wins, unique or otherwise, on the validation set. Three unique wins in 1.01 GPU hours is 2.97 unique wins per GPU hour, which is under the pre-registered keep rule of 3, so <code>model_worth_keeping</code> is false.</p>
+<h3 id="s4-3"><span class="n">4.3</span>What search found <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h3>
+<p>Search ran 300 jobs and tried 2,988,963 candidates. Checker v3 rejected 187,602 of them. It left 85 held-out near-misses, which is why stage D ran. After the audit, search accounts for 36 of the 38 held-out size wins and 3 of the 4 held-out speed wins, and for every validation win.</p>
+<h3 id="s4-4"><span class="n">4.4</span>ISA-extension results, reported separately <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h3>
+<p>Jobs compiled with <code>-mpopcnt</code>, <code>-mlzcnt</code> or <code>-mbmi</code> are not baseline wins. All 11 such claims verified:</p>
+<ul>
+<li>size: <code>he100_make_a_pile</code>, <code>he122_add_elements</code>, <code>he146_special_filter</code>, <code>he152_compare_scores</code>, <code>he26_remove_duplicates</code>, <code>he72_will_it_fly</code>, <code>he8_sum_product</code>, <code>he9_rolling_max</code>, <code>mbpp6_differ_one_bit</code>, <code>mbpp8_square_nums</code></li>
+<li>speed: <code>mbpp6_differ_one_bit</code></li>
+</ul>
+
+<h2 id="s5"><span class="n">5</span>Held-back audit and decision <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<p>Stage E re-checked all 68 claimed wins, including the 11 ISA-extension claims, on 5,000 fresh v3 inputs and on 5,000 inputs from <code>diff_holdout.py</code>. The fresh v3 re-check failed none of them. The held-back generator failed two, both search size claims on the held-out set:</p>
+<div class="tw"><table><caption>Table 4. Held-back audit failures. Source: <code>runs/round8/failure_analysis.md</code> and <code>audit.json</code>.</caption><thead><tr><th>Task</th><th>Goal</th><th>Fresh v3 re-check</th><th>Held-back result</th></tr></thead><tbody>
+<tr><td>search <code>he114_min_subarray_sum</code></td><td>size</td><td>pass</td><td>on input <code>[7, -9223372036854775808]</code> of length 2, the reference returns 7 and the candidate returns <code>-9223372036854775808</code> with status ok</td></tr>
+<tr><td>search <code>mbpp256_count_primes</code></td><td>size</td><td>pass</td><td>on input <code>1023</code>, the reference returns 172 and the candidate times out</td></tr>
+</tbody></table></div>
+<p>The first of those two tasks was already a known problem under v3 in the round-7 erratum, where a previous search size claim and the old size bar also failed. The second passed v3's 5,000-input re-check and failed only on the held-back generator, which is why that generator was kept unseen until this stage.</p>
+<p>Under the rule fixed before the run, round 8 is <strong>Partial</strong>. It clears the 30-win bar (42) and is well above the 10-win floor, but it has two held-out audit failures and only 2 of the 5 required llvm-mca-confirmed speed wins.</p>
+
+<h2 id="s6"><span class="n">6</span>Compute used <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<p>GPU use was limited to stage D and is recorded as 1.01 GPU hours against a 1.0 hour cap. Stages A, B, C and E ran on CPU and did not hold the GPU lock. Stage D held the lock from 3:09:48 p.m. to 4:10:23 p.m. Pacific Time on 27 November 2026, then released it. The pipeline finished at 5:34:07 p.m. Pacific Time the same day, with exit code 0 (<code>logs/round8.done</code>).</p>
+<p>The first start, at 10:20 p.m. Pacific Time on 26 November, was killed at 3:00 a.m. on 27 November by systemd-oomd, while stage C was running. The cause was a search-worker leak: each worker kept the input pools of every task it had already finished. The pipeline was restarted at 1:00 p.m. as its own systemd user service, with the leak fixed, 8 workers, and a memory cap. Stages A and B had already passed and were not rerun. Stage C resumed the remaining jobs. The numbers in this report are from that completed run, not from the killed one.</p>
+
+<h2 id="s7"><span class="n">7</span>Limitations and caveats <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<ul>
+<li>A Partial decision is not a Win. The 42 verified wins are real under v3 and the held-back audit, but two other claimed wins were wrong, and the llvm-mca speed confirmation missed its bar.</li>
+<li>Checker v3 is stronger than the checkers used in round 7, and the held-back generator caught a timeout that v3's own 5,000-input re-check did not. That does not mean the remaining 42 wins would survive every future input family.</li>
+<li>Instruction counts remain emulator retire counts unless llvm-mca is named. llvm-mca is an estimate, and a retired-instruction win need not be a cycle win on a real core.</li>
+<li>ISA-extension wins use extra compiler flags the baseline portfolio does not, so they are listed separately.</li>
+<li>The untrained 7B was given only near-misses and 1 GPU hour. This report does not claim a trained model would do better or worse.</li>
+<li>Validation and held-out still use the same pass-set definition as report 8; this report does not re-open the 78- and 90-task denominators from earlier rounds.</li>
+</ul>
+
+<h2 id="s8"><span class="n">8</span>What is public <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<p>The public repository is <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a>. After the checker gate, commit <a href="https://github.com/abundantfrontier/e2m/commit/d5228d65748d1699480c8291f656485445f1fb93"><code>d5228d6</code></a> published <code>e2m/harness/diff3.py</code>, the 19 known-wrong and 10 equivalent-pair cases in <code>e2m/harness/diff3_cases.py</code>, and <code>docs/round8-checker.md</code>. After the pipeline finished, commit <a href="https://github.com/abundantfrontier/e2m/commit/5b69b057e45b892f2f205c864148959ad3cde1e0"><code>5b69b057</code></a> published <code>results/round8/SUMMARY.md</code>, <code>RESULTS.json</code>, <code>failure_analysis.md</code>, <code>gpu_hours.jsonl</code>, and the held-back generator <code>e2m/harness/diff_holdout.py</code>, which had been kept private until stage E finished. The round-7 erratum is also in that tree.</p>
+
+<h2 id="s9"><span class="n">9</span>Open questions <span class="upd" title="Section last changed">updated 27 Nov 2026</span></h2>
+<p>The pre-registered work for round 8 is finished. A next E2M GPU job is not booked in this report. Facts that would inform one, without setting it:</p>
+<ul>
+<li>Search under v3 still finds most of the compiler-beating rewrites, and the 85 near-misses show there is a pool of close misses to work from.</li>
+<li>The held-back generator still found two bad size claims, including one timeout v3 did not catch, so a tighter checker or a longer audit remains open.</li>
+<li>The untrained 7B's unique-win rate was just under the keep line. This report does not treat that as a reason to train, or not to train, without a separate decision.</li>
+</ul>
+
+<h2 id="cite">How to cite</h2>
+<p>This is a working paper. It is shared so others can read, discuss and cite it, and it is updated as the work moves forward. Please cite the revision you read, give its date, and say when you accessed the page. Earlier revisions are listed in the revision history. Results here have not been peer reviewed.</p>
+<p class="cite-ref">Wilson, B. (2026). <em>A coverage-guided checker, then beating the compiler again: 42 verified held-out wins, two audit failures</em> (Working paper, Revision 1, 27 November 2026). Abundant Frontier Institute. <a href="https://abundantfrontier.org/lab/e2m/report-9/">https://abundantfrontier.org/lab/e2m/report-9/</a></p>
+<pre class="cite-bib"><code>@techreport{wilson2026e2mreport9,
+  author      = {Wilson, Boyd},
+  title       = {A coverage-guided checker, then beating the compiler again: 42 verified held-out wins, two audit failures},
+  institution = {Abundant Frontier Institute},
+  type        = {Working paper},
+  number      = {Revision 1},
+  year        = {2026},
+  month       = {nov},
+  url         = {https://abundantfrontier.org/lab/e2m/report-9/},
+  note        = {Living document; last updated 27 November 2026. Accessed YYYY-MM-DD}
+}</code></pre>
+
+<section class="revhist" id="revhist">
+<h2>Revision history</h2>
+<ol>
+<li><b>Revision 1</b> <span class="when">27 November 2026 (America/Los_Angeles)</span><br>First version of technical report 9: round 8, with no training. Checker v3 passed its gate (19/19 known-wrong wins rejected, 10/10 equivalent pairs accepted). Under v3, round 7 held-out size stands at 25 of 31 claimed task-goals and held-out speed at 3 of 7. After a held-back audit, held-out has 42 verified wins out of 73 tasks (38 size, 4 speed); two search size claims failed the audit, and only 2 speed wins also improve llvm-mca on both CPUs, so the pre-registered decision is Partial. The untrained 7B added 3 unique wins in 1.01 GPU hours (2.97 per GPU hour) and is not kept under the pre-registered rule. Numbers come from <code>runs/round8/SUMMARY.md</code>, <code>RESULTS.json</code>, <code>audit.json</code>, <code>erratum_round7.md</code>, <code>failure_analysis.md</code> and <code>logs/round8.done</code>.</li>
+</ol>
+</section>
+
+</main>
+<footer>Living paper · Revision 1 · Last updated 27 November 2026 · Abundant Frontier Institute Lab · Working paper · <a href="../report-8/index.html">Technical report 8</a> · <a href="../report-7/index.html">Technical report 7</a> · <a href="../report-6/index.html">Technical report 6</a> · <a href="../report-5/index.html">Technical report 5</a> · <a href="../report-4/index.html">Technical report 4</a> · <a href="../report-3/index.html">Technical report 3</a> · <a href="../report-2/index.html">Technical report 2</a> · <a href="../report-1/index.html">Technical report 1</a> · <a href="../concept/index.html">Concept paper</a></footer>
+</body>
+</html>

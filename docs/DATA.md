@@ -80,6 +80,21 @@ Files larger than the repository limits are left out. Each can be rebuilt from t
 | `runs/round8/pipeline.pid` | 8 B | pipeline resume state; not a result |
 | `runs/round8/search.jsonl` | 341.5 KB | round 8 per-task rows (assembly, counterexamples); kept with the run |
 | `runs/round8/stage.txt` | 5 B | pipeline resume state; not a result |
+| `runs/round9-gate-attempt1/pipeline.pid` | 8 B | pipeline resume state; not a result |
+| `runs/round9-gate-attempt1/stage.txt` | 13 B | pipeline resume state; not a result |
+| `runs/round9/audit.json` | 66.5 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/audit_rows.jsonl` | 47.2 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/bars.jsonl` | 302.2 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/carried.jsonl` | 6.8 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/diff_selftest.json` | 26.0 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/edits.jsonl` | 183.4 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/erratum_round7.json` | 8.3 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/pairs.jsonl` | 2.1 MB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/pipeline.pid` | 8 B | pipeline resume state; not a result |
+| `runs/round9/search.jsonl` | 243.1 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/stage.txt` | 5 B | pipeline resume state; not a result |
+| `runs/round9/train_search.jsonl` | 644.6 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/round9/val_log_pairs.jsonl` | 251.5 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
 | `tasks/scaled.jsonl` | 5.0 MB | ExeBench/AnghaBench-derived pool; rebuild with `python -m e2m.scale` (docs/DATA.md) |
 
 ## Rebuilding
