@@ -1,0 +1,13 @@
+# Data licenses for the big75k / smallmodel-r2 build (checked Dec 6, 2026)
+
+| Source | Used? | License | Training use | Public release of derived data |
+|---|---|---|---|---|
+| ExeBench (jordiae/exebench on HF; splits train_real_simple_io, train_synth_simple_io, train_synth_rich_io, train_real_compilable, train_synth_compilable) | Yes, the only program source | Dataset card: "All C functions keep the original license as per their original Github repository (available in the metadata). All ExeBench contributions (I/O examples, boilerplate to run functions, etc) are released with an MIT license." Loader script: MIT; `_LICENSE = "Multiple: see each function license (fields 'ref' and 'path')"`. | OK for internal research training (same basis as every published ExeBench model; the IO/deps scaffolding is MIT). | Not as-is. The function bodies carry their original GitHub repo licenses (mixed: MIT/BSD/Apache but also GPL/LGPL and unlicensed). Before publishing the dataset (C source, compiled asm, or specs that quote code), filter by repo license: every row keeps `repo_path` (owner/repo/file), so a GitHub-license lookup per repo can keep only permissive repos and attach attribution. Publishing trained model weights is the usual gray area; flag before any release. |
+| psychec-inferred typedefs/macros (ExeBench `angha_deps`) | Yes, only when the bare function fails to compile | Part of ExeBench contributions (MIT) | OK | OK (MIT, keep notice) |
+| AnghaBench (brenocfg/AnghaBench) | No | No LICENSE file (issue #1 open since 2020); files mined from GitHub with license headers stripped; only a 128k-file subset (FFmpeg, openssl, git, redis, ...) was re-released with per-file license headers. | Usable for internal research only with care | Avoid (unknown per-file licenses) |
+| Project CodeNet (IBM) | No (full stdin/stdout programs, not leaf functions; would need a converter) | Dataset: CDLA-Permissive-2.0 (use/modify/share; include the agreement text when sharing data; no restriction on Results such as trained models). Repo tooling: Apache-2.0. | OK | OK with CDLA text attached. Best candidate if a cleanly releasable set is needed later. |
+| Specs from local Qwen2.5-Coder-7B-Instruct | Yes (English descriptions) | Qwen2.5-Coder-7B: Apache-2.0 | OK | OK |
+| Base model Qwen2.5-Coder-0.5B-Instruct | Yes (fine-tune) | Apache-2.0 | OK | OK |
+| HumanEval / MBPP held-out | Eval only, never trained on | MIT / CC-BY-4.0 | n/a | n/a |
+
+Bottom line: everything used is fine for this internal training run. For a public dataset release, restrict to permissive-licensed repos (lookup by `repo_path`) or switch to CodeNet (CDLA-Permissive-2.0) / generated programs.

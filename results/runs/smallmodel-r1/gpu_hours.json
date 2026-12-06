@@ -1,0 +1,5 @@
+{
+ "train": 0.2567,
+ "gen_edit": 0.2529,
+ "gen_english": 0.5046
+}

@@ -1,0 +1,43 @@
+{
+ "built": "2026-12-05 17:23 PST",
+ "heldout_tasks": 78,
+ "val_tasks": 90,
+ "A_edit_pairs": {
+  "in_file": 1672,
+  "kept": 1672,
+  "dropped": {
+   "heldout_task": 0,
+   "asm_equals_heldout_bar": 0
+  },
+  "by_split": {
+   "train": 1533,
+   "val": 139
+  }
+ },
+ "B_english_asm": {
+  "candidate_train_tasks": 2910,
+  "leak_dropped": {
+   "name_in_heldout": 0,
+   "c_exact_heldout": 0,
+   "c_difflib>=0.92": 0,
+   "spec_difflib>=0.9": 0
+  },
+  "after_leak_filter": 2910,
+  "gcc_or_test_fail": {},
+  "kept": 2910,
+  "target": "gcc -O2 listing, passes all task tests in Unicorn"
+ },
+ "C_synthetic_io": {
+  "kept": 4544,
+  "tasks": 2272,
+  "per_task_cap": 2,
+  "rule": "Unicorn return value on the task's test args, kept only when it equals the expected return; return-only cases"
+ },
+ "final_checks": {
+  "examples": 9126,
+  "distinct_tasks": 2936,
+  "heldout_task_ids_in_train": 0,
+  "val_task_ids_in_train": 26,
+  "val_ids_only_via_edit_pairs": true
+ }
+}

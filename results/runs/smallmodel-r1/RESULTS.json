@@ -1,0 +1,137 @@
+{
+ "generated": "2026-12-05 18:35 PST",
+ "model": "Qwen2.5-Coder-0.5B-Instruct, full fine-tune (bf16 autocast)",
+ "eval": "repair-pilot baseline protocol: 146 held-out task-goals, k=8, T=0.8, top_p 0.95, 1024 new tokens, round-9 edit prompt; verified = all tests + v3.1 (2,000 inputs); win = verified + beats bar + 5,000-input recheck",
+ "data_card": {
+  "built": "2026-12-05 17:23 PST",
+  "heldout_tasks": 78,
+  "val_tasks": 90,
+  "A_edit_pairs": {
+   "in_file": 1672,
+   "kept": 1672,
+   "dropped": {
+    "heldout_task": 0,
+    "asm_equals_heldout_bar": 0
+   },
+   "by_split": {
+    "train": 1533,
+    "val": 139
+   }
+  },
+  "B_english_asm": {
+   "candidate_train_tasks": 2910,
+   "leak_dropped": {
+    "name_in_heldout": 0,
+    "c_exact_heldout": 0,
+    "c_difflib>=0.92": 0,
+    "spec_difflib>=0.9": 0
+   },
+   "after_leak_filter": 2910,
+   "gcc_or_test_fail": {},
+   "kept": 2910,
+   "target": "gcc -O2 listing, passes all task tests in Unicorn"
+  },
+  "C_synthetic_io": {
+   "kept": 4544,
+   "tasks": 2272,
+   "per_task_cap": 2,
+   "rule": "Unicorn return value on the task's test args, kept only when it equals the expected return; return-only cases"
+  },
+  "final_checks": {
+   "examples": 9126,
+   "distinct_tasks": 2936,
+   "heldout_task_ids_in_train": 0,
+   "val_task_ids_in_train": 26,
+   "val_ids_only_via_edit_pairs": true
+  }
+ },
+ "train": {
+  "examples": 9062,
+  "dropped_over_max_len": 64,
+  "tokens_per_epoch": 3742793,
+  "epochs": 2.0,
+  "lr": 2e-05,
+  "max_len": 2048,
+  "tok_budget_per_step": 16384,
+  "steps_planned": 588,
+  "full_finetune": true,
+  "base": "runs/models/Qwen2.5-Coder-0.5B-Instruct",
+  "steps_done": 588,
+  "time_cap_hit": false,
+  "final_loss_avg25": 0.1912,
+  "first_loss_avg25": 0.6448,
+  "train_hours": 0.2567
+ },
+ "small": {
+  "chains": 1168,
+  "taskgoals": 146,
+  "taskgoals_generated": 146,
+  "tests_pass": 98,
+  "chain_pass": 69,
+  "chain_wins": 1,
+  "taskgoals_pass": 25,
+  "taskgoal_wins": 1,
+  "win_taskgoals": [
+   "he43_pairs_sum_to_zero/size"
+  ],
+  "empty_asm": 0,
+  "train_gpu_h": 0.2567,
+  "gen_gpu_h": 0.2529,
+  "english_gpu_h": 0.5046,
+  "chain_pass_pct": 5.91,
+  "total_gpu_h": 1.0142
+ },
+ "untrained_7b": {
+  "chain_pass": 318,
+  "chains": 1168,
+  "taskgoals_pass": 110,
+  "taskgoals": 146,
+  "chain_wins": 6,
+  "taskgoal_wins": 5,
+  "gen_gpu_h": 0.5161,
+  "train_gpu_h": 0.0,
+  "src": "runs/repair-pilot (baseline arm; phase 1 1842 s + 16 s model load, logs/repair-pilot.log)",
+  "english_pass_at_1": 0.0,
+  "english_pass_at_5": 0.0385,
+  "english_src": "runs/base7b/log (78 held-out, untrained 7B)"
+ },
+ "english_heldout": {
+  "n": 58,
+  "pass_at_1": 0.017241379310344827,
+  "pass_at_5": 0.034482758620689655,
+  "size_ratio_vs_gcc_o2": 1.8484848484848484,
+  "greedy_categories": {
+   "wrong_answer": 27,
+   "doesnt_assemble": 13,
+   "timeout": 11,
+   "crash": 6,
+   "pass": 1
+  },
+  "sample_categories": {
+   "doesnt_assemble": 101,
+   "wrong_answer": 122,
+   "crash": 26,
+   "timeout": 37,
+   "pass": 4
+  }
+ },
+ "per_gpu_hour": {
+  "verified_samples_per_eval_gpu_h": {
+   "small": 272.84,
+   "7b": 616.16
+  },
+  "verified_samples_per_gpu_h_incl_train": {
+   "small": 135.4,
+   "7b": 616.16
+  },
+  "win_taskgoals_per_gpu_h_incl_train": {
+   "small": 1.96,
+   "7b": 9.69
+  },
+  "chain_wins_per_eval_gpu_h": {
+   "small": 3.95,
+   "7b": 11.63
+  }
+ },
+ "verdict": "not close: no case for a from-scratch run yet"
+}

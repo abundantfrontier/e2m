@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2M technical report 10: Execution-feedback repair is a worse use of the budget than more samples (living paper) · Abundant Frontier Institute</title>
+<meta name="description" content="Living technical report: a repair loop that patches failing samples of an untrained 7B with execution feedback gains 3.47 percentage points over the baseline, but an equal budget of fresh samples gains 25.45 points. The pre-registered decision is to drop the repair loop.">
+<meta name="citation_title" content="Execution-feedback repair is a worse use of the budget than more samples">
+<meta name="citation_author" content="Wilson, Boyd">
+<meta name="citation_publication_date" content="2026/12/06">
+<meta name="citation_technical_report_institution" content="Abundant Frontier Institute">
+<meta name="citation_technical_report_number" content="Revision 1">
+<meta name="citation_public_url" content="https://abundantfrontier.org/lab/e2m/report-10/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+<a class="brand" href="https://abundantfrontier.org/"><span class="e">🌾</span><span>Abundant Frontier Institute</span></a>
+<div class="nav-links"><a href="/lab/">Lab</a><a href="../concept/index.html" >Concept paper</a><a href="../report-1/index.html" >Technical report 1</a><a href="../report-2/index.html" >Technical report 2</a><a href="../report-3/index.html" >Technical report 3</a><a href="../report-4/index.html" >Technical report 4</a><a href="../report-5/index.html" >Technical report 5</a><a href="../report-6/index.html" >Technical report 6</a><a href="../report-7/index.html" >Technical report 7</a><a href="../report-8/index.html" >Technical report 8</a><a href="../report-9/index.html" >Technical report 9</a><a href="../report-10/index.html" class="cur">Technical report 10</a><a href="../report-11/index.html" >Technical report 11</a><a href="../report-12/index.html" >Technical report 12</a><span class="badge">Working paper</span></div>
+</div></nav>
+<main class="page">
+<header class="title">
+<div class="kicker">Technical report · tenth work product</div>
+<h1>Execution-feedback repair is a worse use of the budget than more samples</h1>
+<p class="sub">Technical report 10 of the <em>E2M</em> program. It covers a pre-registered repair-loop pilot run after round 9, on the same held-out edit task, with the untrained Qwen2.5-Coder-7B-Instruct. There was no training. Round 9 results are already in the public repository under <code>results/round9/</code>; this report does not repeat them.</p>
+<p class="byline"><strong>Boyd Wilson</strong>, Abundant Frontier Institute and Omnibond Systems</p>
+<p class="meta">Living paper · Revision 1 · Last updated 6 December 2026 · Companion to the <a href="../concept/index.html">E2M concept paper</a> and earlier technical reports · All results are from one 24 GB RTX 3090 workstation · Code and data: <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a> · No new weights</p>
+</header>
+
+<div class="draftbar"><b>Working paper.</b> You may cite it; see <a href="#cite">How to cite</a>. The numbers come from <code>results/runs/repair-pilot/SUMMARY.md</code> and <code>RESULTS.json</code>. Kill rules were written down before the run (the literal equal-budget rule, and concept-note section 10.4). No figure was re-scored or rounded for this page.</div>
+
+<div class="abstract"><h2>Abstract</h2>
+<p>After round 9 stalled, one proposed next step was to let the untrained 7B patch its own failing assembly, using the failing input, the expected and actual outputs, and the faulting instruction, for up to two patches. The question was whether those repair tokens beat an equal number of fresh samples.</p>
+<ol>
+<li><strong>Repair helps a little, and loses by a large margin to more samples.</strong>
+<ul>
+<li>On 1,168 chains (146 held-out task-goals, k = 8), the baseline verified-pass rate (all tests plus checker v3.1) was 318/1,168 (27.23%). Repair raised that to an estimated 358.6/1,168 (30.7%), or +3.47 percentage points.</li>
+<li>An equal budget of fresh samples on the same failing chains reached an estimated 615.3/1,168 (52.68%). Repair minus equal budget: −21.98 percentage points.</li>
+</ul></li>
+<li><strong>Per call, a fresh sample is much more likely to be correct.</strong>
+<ul>
+<li>Of 622 repair calls, 16 (2.57%) were v3.1-verified and 1 (0.16%) was a verified win. Of 622 fresh equal-budget calls, 136 (21.86%) were verified and 5 (0.80%) were wins.</li>
+<li>Rescue of attempted failing chains was 5.0% for repair and 36.56% for fresh samples.</li>
+</ul></li>
+<li><strong>The pre-registered decision is to drop the loop.</strong>
+<ul>
+<li>The literal kill rule was a gap of 5 or more percentage points versus equal-budget fresh samples. The measured gap was −21.98 points.</li>
+<li>Concept-note rule 10.4 also triggers a drop: fewer than 3 new audited wins (there was 1) or any false accept (there were 0). The one audited repaired win is <code>mbpp24_binary_to_decimal</code> on size (42 bytes vs a bar of 44), with no audit failure.</li>
+</ul></li>
+</ol>
+</div>
+
+<nav class="toc" aria-label="Contents"><div class="toc-title">Contents</div><ol>
+<li><a href="#s1"><span class="n">1</span>Question and method</a></li>
+<li><a href="#s2"><span class="n">2</span>Results</a></li>
+<li><a href="#s3"><span class="n">3</span>Decision</a></li>
+<li><a href="#s4"><span class="n">4</span>Caveats</a></li>
+<li><a href="#s5"><span class="n">5</span>Recommendation</a></li>
+<li><a href="#s6"><span class="n">6</span>What is public</a></li>
+<li><a href="#cite"><span class="n"></span>How to cite</a></li>
+<li><a href="#revhist"><span class="n"></span>Revision history</a></li>
+</ol></nav>
+
+<h2 id="s1"><span class="n">1</span>Question and method <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The pilot asked whether execution-feedback repair is a better use of decode budget than drawing more independent samples from the same untrained 7B, on the held-out edit task used in later small-model work. The model was Qwen2.5-Coder-7B-Instruct in 4-bit, with the round-9 edit prompt, k = 8, temperature 0.8, 146 held-out size/speed task-goals (1,168 chains), and at most two patches. A patch saw the failing input, the expected versus actual output, and the faulting instruction. A candidate counts only if it passes every test and checker v3.1 (2,000 inputs). A win also beats the compiler bar and passes a 5,000-input re-check. The equal-budget arm spent the same number of model calls as repair, as fresh samples on the same failing chains. GPU time was 1.387 lock-held hours on the same 24 GB RTX 3090.</p>
+<p>320 of 813 failing chains were repaired (a random subset, then weighted up to the full set), so some repair and equal-budget totals are estimates. Raw counts among the attempted subset are in <code>RESULTS.json</code>.</p>
+
+<h2 id="s2"><span class="n">2</span>Results <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<div class="tw"><table><caption>Table 1. Chain-level verified pass and win rates (1,168 chains). Repair and equal-budget counts are estimates for the full set. Source: <code>results/runs/repair-pilot/SUMMARY.md</code> and <code>RESULTS.json</code>.</caption><thead><tr><th>Arm</th><th class="num">Verified pass</th><th class="num">Verified pass %</th><th class="num">Verified wins</th><th class="num">Verified win %</th></tr></thead><tbody>
+<tr><td>Baseline (k initial samples)</td><td class="num">318.0/1,168</td><td class="num">27.23</td><td class="num">6.0</td><td class="num">0.51</td></tr>
+<tr><td>Repair (up to 2 patches)</td><td class="num">358.6/1,168</td><td class="num">30.7</td><td class="num">8.5</td><td class="num">0.73</td></tr>
+<tr><td>Equal budget (fresh samples, same calls)</td><td class="num">615.3/1,168</td><td class="num">52.68</td><td class="num">18.7</td><td class="num">1.6</td></tr>
+</tbody></table></div>
+<div class="tw"><table><caption>Table 2. Task-goal level: any verified pass or win among the 146 held-out task-goals. Same sources as Table 1.</caption><thead><tr><th>Arm</th><th class="num">Task-goals with a verified pass</th><th class="num">Task-goals with a verified win</th></tr></thead><tbody>
+<tr><td>Baseline</td><td class="num">110/146</td><td class="num">5</td></tr>
+<tr><td>Repair</td><td class="num">113/146</td><td class="num">6</td></tr>
+<tr><td>Equal budget</td><td class="num">124/146</td><td class="num">6</td></tr>
+</tbody></table></div>
+<p>Assemble-and-test pass rate of the baseline samples alone was 355/1,168 (30.39%). Of 622 repair calls, 20 (3.22%) passed tests, 16 (2.57%) were v3.1-verified, and 1 (0.16%) was a verified win. Of 622 fresh calls, 149 passed tests, 136 (21.86%) were verified, and 5 (0.80%) were wins. Almost all of the repair signal was on the first attempt (14 of 16 verified, and the only win). Initial failure kinds were assemble 278, wrong output 277, fault 155, and ABI 103.</p>
+
+<h2 id="s3"><span class="n">3</span>Decision <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>Both pre-registered kill rules fire, so the verdict is <strong>drop</strong>.</p>
+<ul>
+<li>Literal rule: repair minus equal-budget verified-pass rate is −21.98 percentage points, past the 5-point line.</li>
+<li>Concept-note 10.4: 1 new audited win (need 3) and 0 false accepts.</li>
+<li>The one audited repaired win, <code>mbpp24_binary_to_decimal</code> on size, is 42 bytes against a bar of 44. It passed the 5,000-input v3.1 re-check and both held-back checkers. llvm-mca was unchanged on znver3 and skylake.</li>
+</ul>
+
+<h2 id="s4"><span class="n">4</span>Caveats <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<ul>
+<li>Failing test inputs shown to the model come from the task's own test set, which the final test run also uses. Verification beyond that (v3.1, 2,000 inputs) uses different inputs, so hard-coding the shown input would be caught.</li>
+<li>Candidates byte-identical, after normalisation, to the compiler-bar listing are counted as verified without re-running v3.1.</li>
+<li>Repair stops after a tests-passing patch even if v3.1 later rejects it. Patches of tests-passing but v3.1-failing candidates were not attempted.</li>
+<li>A passing candidate need not beat the bar. The win columns are what matter for the project.</li>
+<li>Task-goal-level numbers use all baseline samples plus the repair or extra samples of the attempted chains only.</li>
+</ul>
+
+<h2 id="s5"><span class="n">5</span>Recommendation <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>Do not spend more GPU time on this form of execution-feedback repair. Fresh samples from the same untrained 7B were a better use of every comparison that was pre-registered. A later repair design would need a new protocol, not a larger budget on this one.</p>
+
+<h2 id="s6"><span class="n">6</span>What is public <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The public repository is <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a>. This report is published with <code>results/runs/repair-pilot/SUMMARY.md</code>, <code>RESULTS.json</code>, and the repaired-win audit record. Per-candidate listings and repair traces are not published.</p>
+
+
+<h2 id="cite">How to cite</h2>
+<p>This is a working paper. It is shared so others can read, discuss and cite it, and it is updated as the work moves forward. Please cite the revision you read, give its date, and say when you accessed the page. Earlier revisions are listed in the revision history. Results here have not been peer reviewed.</p>
+<p class="cite-ref">Wilson, B. (2026). <em>Execution-feedback repair is a worse use of the budget than more samples</em> (Working paper, Revision 1, 6 December 2026). Abundant Frontier Institute. <a href="https://abundantfrontier.org/lab/e2m/report-10/">https://abundantfrontier.org/lab/e2m/report-10/</a></p>
+<pre class="cite-bib"><code>@techreport{wilson2026e2mreport10,
+  author      = {Wilson, Boyd},
+  title       = {Execution-feedback repair is a worse use of the budget than more samples},
+  institution = {Abundant Frontier Institute},
+  type        = {Working paper},
+  number      = {Revision 1},
+  year        = {2026},
+  month       = {dec},
+  url         = {https://abundantfrontier.org/lab/e2m/report-10/},
+  note        = {Living document; last updated 6 December 2026. Accessed YYYY-MM-DD}
+}</code></pre>
+
+<section class="revhist" id="revhist">
+<h2>Revision history</h2>
+<ol>
+<li><b>Revision 1</b> <span class="when">6 December 2026 (America/Los_Angeles)</span><br>First version of technical report 10: the repair-loop pilot on the untrained 7B. Repair raised verified chains from 27.23% to 30.7%, but an equal budget of fresh samples reached 52.68%. Both pre-registered kill rules fire, so the decision is drop. One audited repaired size win, zero audit failures. Numbers come from <code>results/runs/repair-pilot/SUMMARY.md</code> and <code>RESULTS.json</code>.</li>
+</ol>
+</section>
+
+</main>
+<footer>Living paper · Revision 1 · Last updated 6 December 2026 · Abundant Frontier Institute Lab · Working paper · <a href="../report-12/index.html">Technical report 12</a> · <a href="../report-11/index.html">Technical report 11</a> · <a href="../report-9/index.html">Technical report 9</a> · <a href="../concept/index.html">Concept paper</a></footer>
+</body>
+</html>

@@ -1,0 +1,34 @@
+[
+ {
+  "src": "repair",
+  "split": "heldout",
+  "task_id": "mbpp24_binary_to_decimal",
+  "goal": "size",
+  "size": 42,
+  "insn": 180,
+  "bar": 44,
+  "recheck_ok": true,
+  "recheck_detail": "",
+  "recheck_notes": [],
+  "holdout_ok": true,
+  "holdout_detail": "",
+  "holdout_counterexample": null,
+  "holdout9_ok": true,
+  "holdout9_cases": 2000,
+  "holdout9_detail": "",
+  "holdout9_counterexample": null,
+  "mca": {
+   "znver3": {
+    "cand": 1713,
+    "bar": 1713
+   },
+   "skylake": {
+    "cand": 2165,
+    "bar": 2165
+   }
+  },
+  "mca_improved": false,
+  "seconds": 59.7,
+  "asm_hash": 3405298497
+ }
+]

@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2M technical report 12: A 0.5B fine-tune on 83k programs still is not a cheaper 7B (living paper) · Abundant Frontier Institute</title>
+<meta name="description" content="Living technical report: two full fine-tunes of Qwen2.5-Coder-0.5B-Instruct, first on 2,936 tasks and then on 83,484 unique programs, compared with an untrained 7B on the held-out edit task. More data helped, and the 0.5B beat the 7B on win task-goals and on direct English-to-assembly, but verified edit passes remain far behind and are not cheaper per GPU-hour. Training data and weights are not released.">
+<meta name="citation_title" content="A 0.5B fine-tune on 83k programs still is not a cheaper 7B">
+<meta name="citation_author" content="Wilson, Boyd">
+<meta name="citation_publication_date" content="2026/12/06">
+<meta name="citation_technical_report_institution" content="Abundant Frontier Institute">
+<meta name="citation_technical_report_number" content="Revision 1">
+<meta name="citation_public_url" content="https://abundantfrontier.org/lab/e2m/report-12/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+<a class="brand" href="https://abundantfrontier.org/"><span class="e">🌾</span><span>Abundant Frontier Institute</span></a>
+<div class="nav-links"><a href="/lab/">Lab</a><a href="../concept/index.html" >Concept paper</a><a href="../report-1/index.html" >Technical report 1</a><a href="../report-2/index.html" >Technical report 2</a><a href="../report-3/index.html" >Technical report 3</a><a href="../report-4/index.html" >Technical report 4</a><a href="../report-5/index.html" >Technical report 5</a><a href="../report-6/index.html" >Technical report 6</a><a href="../report-7/index.html" >Technical report 7</a><a href="../report-8/index.html" >Technical report 8</a><a href="../report-9/index.html" >Technical report 9</a><a href="../report-10/index.html" >Technical report 10</a><a href="../report-11/index.html" >Technical report 11</a><a href="../report-12/index.html" class="cur">Technical report 12</a><span class="badge">Working paper</span></div>
+</div></nav>
+<main class="page">
+<header class="title">
+<div class="kicker">Technical report · twelfth work product</div>
+<h1>A 0.5B fine-tune on 83k programs still is not a cheaper 7B</h1>
+<p class="sub">Technical report 12 of the <em>E2M</em> program. It covers two from-checkpoint fine-tunes of Qwen2.5-Coder-0.5B-Instruct (smallmodel-r1 and smallmodel-r2) and their comparison with the untrained 7B baseline from <a href="../report-10/index.html">report 10</a>. It is not a from-scratch (random-init) run.</p>
+<p class="byline"><strong>Boyd Wilson</strong>, Abundant Frontier Institute and Omnibond Systems</p>
+<p class="meta">Living paper · Revision 1 · Last updated 6 December 2026 · Companion to the <a href="../concept/index.html">E2M concept paper</a> and earlier technical reports · All results are from one 24 GB RTX 3090 workstation · Code and data: <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a> · 0.5B weights not released</p>
+</header>
+
+<div class="draftbar"><b>Working paper.</b> You may cite it; see <a href="#cite">How to cite</a>. The numbers come from <code>results/runs/smallmodel-r1/</code> and <code>results/runs/smallmodel-r2/</code> (<code>SUMMARY.md</code>, <code>RESULTS.json</code>, <code>data_card.json</code>, <code>train_stats.json</code>, <code>gpu_hours.json</code>). The untrained 7B edit numbers are the baseline arm of <code>results/runs/repair-pilot/</code>. Gates (at least 15% verified chains, and more win task-goals per GPU-hour than the 7B) were written down before the second run. No figure was re-scored or rounded for this page.</div>
+
+<div class="abstract"><h2>Abstract</h2>
+<p>The question was whether a small fine-tuned model can compete with the untrained Qwen2.5-Coder-7B-Instruct on E2M's held-out edit task, cheaply enough to justify more work at this size, including a later from-scratch run. Two full fine-tunes of Qwen2.5-Coder-0.5B-Instruct were trained on the same workstation and evaluated with the same protocol as the 7B baseline in <a href="../report-10/index.html">report 10</a> (146 task-goals, k = 8, checker v3.1).</p>
+<ol>
+<li><strong>More unique programs helped, and the 0.5B still is not close on verified passes.</strong>
+<ul>
+<li>The first run, on 9,126 examples from 2,936 tasks, reached 69/1,168 verified chains (5.91%) and 1 win task-goal, versus the untrained 7B's 318/1,168 (27.23%) and 5 win task-goals.</li>
+<li>The second run, on 83,484 unique programs (391,427 compiler-variant examples, plus synthetic input/output pairs and the same 1,672 edit pairs), reached 102/1,168 (8.73%) and 9 win task-goals. That is more win task-goals than the 7B, but still far from a 15% verified-chain gate and from the 7B's 27.23%.</li>
+</ul></li>
+<li><strong>Including training cost, the 0.5B is not cheaper per GPU-hour.</strong>
+<ul>
+<li>The second run used 5.53 GPU-hours in total (4.94 of them training). Including training, it produced 19.8 verified samples and 1.75 win task-goals per GPU-hour, versus 616 verified samples and 9.69 win task-goals per GPU-hour for the 7B, whose hours are eval only.</li>
+</ul></li>
+<li><strong>Direct English-to-assembly is the one place the 0.5B clearly leads.</strong>
+<ul>
+<li>On the 78-task held-out set, the second 0.5B scored pass@1 9.0% and pass@5 10.3%, against the untrained 7B's 0% and 3.9%. The first 0.5B run had scored 1.7% and 3.4% on a 58-task subset of that set.</li>
+</ul></li>
+<li><strong>Training data and weights are not released.</strong>
+<ul>
+<li>The C functions come from ExeBench and keep their original GitHub licenses, which are mixed, including GPL and unlicensed repos. English descriptions and the 0.5B base model are Apache-2.0. This report publishes counts, scores, and the license note, not the dataset or the fine-tuned weights.</li>
+</ul></li>
+</ol>
+</div>
+
+<nav class="toc" aria-label="Contents"><div class="toc-title">Contents</div><ol>
+<li><a href="#s1"><span class="n">1</span>Question</a></li>
+<li><a href="#s2"><span class="n">2</span>Method</a></li>
+<li><a href="#s3"><span class="n">3</span>Data build</a></li>
+<li><a href="#s4"><span class="n">4</span>Licensing</a></li>
+<li><a href="#s5"><span class="n">5</span>Results</a></li>
+<li><a href="#s6"><span class="n">6</span>Scaling from r1 to r2</a></li>
+<li><a href="#s7"><span class="n">7</span>Caveats</a></li>
+<li><a href="#s8"><span class="n">8</span>Verdict and recommendation</a></li>
+<li><a href="#s9"><span class="n">9</span>What is public</a></li>
+<li><a href="#cite"><span class="n"></span>How to cite</a></li>
+<li><a href="#revhist"><span class="n"></span>Revision history</a></li>
+</ol></nav>
+
+<h2 id="s1"><span class="n">1</span>Question <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>After round 9, the untrained 7B was still the strongest model we had for proposed edits, and a 0.5B trained on a few thousand tasks was a cheap way to ask whether scale of data, rather than scale of model, could close the gap. The question in both runs was the same: can a small fine-tuned model compete with the untrained 7B on the held-out edit task, and is it cheaper per GPU-hour once training is counted?</p>
+<p>Two gates were set before the second run. The 0.5B needed at least 15% verified chains (the first run had 5.91%; the 7B has 27.23%) and more win task-goals per GPU-hour than the 7B, including the 0.5B's training time. If the 0.5B still missed those gates, the planned next test was a 1.5B on the same data, not a from-scratch 0.5B.</p>
+
+<h2 id="s2"><span class="n">2</span>Method <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>Both runs fully fine-tuned Qwen2.5-Coder-0.5B-Instruct in bfloat16 autocast, with learning rate 2×10<sup>−5</sup> and a 2,048-token cap. The first run trained for 2 epochs (588 steps, 0.26 GPU-hours). The second trained for 1 epoch (11,979 steps, 4.94 GPU-hours). Evaluation used the repair-pilot baseline protocol: 146 held-out task-goals, k = 8, temperature 0.8, the round-9 edit prompt, and checker v3.1 at 2,000 inputs. A win also beats the compiler bar and passes a 5,000-input re-check. The untrained 7B numbers are the baseline arm of the <a href="../report-10/index.html">repair-loop pilot</a>, run 4-bit on the same GPU. Direct English-to-assembly was scored separately with the usual <code>eval_generate</code> tests-only protocol on the 78-task held-out set (the first run completed 58 of those 78 tasks; the second run completed all 78).</p>
+<p>The 7B's GPU-hours are eval only, because it was not trained. The 0.5B's totals include training. Both are lock-held wall-clock hours on the same 24 GB RTX 3090. The 7B ran 4-bit; the 0.5B ran bfloat16 with batched generation, so per-hour speed is partly an implementation difference.</p>
+
+<h2 id="s3"><span class="n">3</span>Data build <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<h3 id="s3-1"><span class="n">3.1</span>First run <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h3>
+<p>The first training set had 9,126 examples from 2,936 distinct tasks, with 0 held-out task ids. It mixed 1,672 verified edit pairs from round 9 (1,533 training-split, 139 validation-split), 2,910 English-to-assembly examples from gcc <code>-O2</code> listings that pass every harness test, and 4,544 synthetic (English, program, input, output) rows from 2,272 tasks, capped at two per task, kept only when the Unicorn return matched the expected return. Leakage filters on name, exact C, C similarity (difflib ≥ 0.92), and spec similarity (difflib ≥ 0.9) dropped nothing in this pool. Twenty-six validation task ids appear only through the round-9 edit pairs; the validation split is not used in this evaluation.</p>
+
+<h3 id="s3-2"><span class="n">3.2</span>Second run: 75k unique programs <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h3>
+<p>The second run targeted at least 75,000 unique programs, each compiled several ways, so a weak result could not be dismissed as a lack of task variety. Programs came from five ExeBench splits: <code>train_real_simple_io</code>, <code>train_synth_simple_io</code>, <code>train_synth_rich_io</code>, <code>train_real_compilable</code>, and <code>train_synth_compilable</code>. AnghaBench and Project CodeNet were not used.</p>
+<p>Each candidate had to be a leaf SysV-style function with a usable signature and enough captured inputs, and it was dropped for held-out or validation names, near-duplicate C against the held-out set, trivial bodies, <code>main</code>, pointer returns, structs, gotos, varargs, and a short list of other filters. After exact-body dedup the five splits kept 814,338 functions. A minhash LSH near-dup pass (difflib ≥ 0.92 on the normalised body) dropped 14,182 more, leaving 800,156 unique candidates.</p>
+<p>Each survivor had to compile and pass the emulator checks under five compiler settings: gcc <code>-O0</code>, <code>-O1</code>, <code>-O2</code>, <code>-Os</code>, and clang <code>-O2</code>. 83,871 of 800,156 candidates passed (10.48%). The largest reject classes were calls to code outside the function (365,794), compile errors (122,667), and external relocations (112,099). A 10,000-candidate sample taken earlier in the build had passed at 1,067/10,000 (10.67%), which already showed that the raw pool would clear 75,000 only because it was large, not because most functions were usable. Almost every passing program still worked under all five variants (gcc <code>-O2</code> kept 83,871; clang <code>-O2</code> kept 82,835). English descriptions were written by the local 7B and kept only when they passed a short adequacy filter and were not too close to a held-out spec. After that filter, 83,484 unique programs remained (391,427 compiler-variant assembly examples after also dropping 24,868 variant-duplicate or held-out-assembly rows). Split counts: 39,403 from <code>train_real_compilable</code>, 22,164 from <code>train_synth_compilable</code>, 9,987 from <code>train_synth_simple_io</code>, 9,632 from <code>train_real_simple_io</code>, and 2,298 from <code>train_synth_rich_io</code>.</p>
+<p>The second training mix added the same 1,672 edit pairs and 42,349 synthetic input/output examples (one per program, return-only, captured at gcc <code>-O0</code> and re-checked on every variant). The file had 435,448 examples from 83,530 distinct tasks; 0 held-out task ids, and the same 26 validation ids only via edit pairs. Training used 431,897 examples after dropping 3,551 that exceeded the 2,048-token cap.</p>
+
+<h2 id="s4"><span class="n">4</span>Licensing <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The C functions come from ExeBench (jordiae/exebench). ExeBench's own contributions (I/O examples, type-definition scaffolding, loader) are MIT. Each function body keeps the license of its original GitHub repository, which is mixed: MIT, BSD, and Apache appear, and so do GPL, LGPL, and unlicensed repos. Every row still has a <code>repo_path</code>, so a later public dataset would need a per-repo license lookup and a filter to permissive licenses with attribution. English descriptions were written by Qwen2.5-Coder-7B-Instruct (Apache-2.0). The 0.5B base model is also Apache-2.0. AnghaBench was not used (its per-file licenses are not uniformly recorded). Project CodeNet (CDLA-Permissive-2.0) was not used; it remains a candidate if a cleanly releasable set is needed later. HumanEval and MBPP appear only in evaluation (MIT and CC BY 4.0).</p>
+<p>That mix is acceptable for this internal training run. <strong>The training data and the fine-tuned 0.5B weights are not released</strong>, because the ExeBench function bodies keep those mixed per-repo licenses. A short license note is also in <code>docs/big75k-licenses.md</code>.</p>
+
+<h2 id="s5"><span class="n">5</span>Results <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<h3 id="s5-1"><span class="n">5.1</span>Held-out edit task <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h3>
+<div class="tw"><table><caption>Table 1. Held-out edit task, 146 task-goals, k = 8 (1,168 chains). Verified means all tests plus v3.1. A win also beats the compiler bar and the 5,000-input re-check. Sources: <code>results/runs/smallmodel-r1/</code>, <code>results/runs/smallmodel-r2/</code>, and the repair-pilot baseline for the 7B.</caption><thead><tr><th></th><th class="num">r1 0.5B</th><th class="num">r2 0.5B</th><th class="num">Untrained 7B</th></tr></thead><tbody>
+<tr><td>Verified chains</td><td class="num">69/1,168 (5.91%)</td><td class="num">102/1,168 (8.73%)</td><td class="num">318/1,168 (27.23%)</td></tr>
+<tr><td>Task-goals with a verified pass</td><td class="num">25/146</td><td class="num">49/146</td><td class="num">110/146</td></tr>
+<tr><td>Verified win chains</td><td class="num">1</td><td class="num">9</td><td class="num">6</td></tr>
+<tr><td>Task-goals with a verified win</td><td class="num">1</td><td class="num">9</td><td class="num">5</td></tr>
+<tr><td>GPU-h, training</td><td class="num">0.26</td><td class="num">4.94</td><td class="num">0</td></tr>
+<tr><td>GPU-h, edit eval</td><td class="num">0.25</td><td class="num">0.20</td><td class="num">0.52</td></tr>
+<tr><td>GPU-h, total (incl. English eval)</td><td class="num">1.01</td><td class="num">5.53</td><td class="num">0.52</td></tr>
+<tr><td>Verified samples / GPU-h, incl. training</td><td class="num">135.4</td><td class="num">19.8</td><td class="num">616.2</td></tr>
+<tr><td>Win task-goals / GPU-h, incl. training</td><td class="num">1.96</td><td class="num">1.75</td><td class="num">9.69</td></tr>
+</tbody></table></div>
+<p>The second 0.5B's nine win task-goals were eight size wins (<code>he152_compare_scores</code>, <code>he26_remove_duplicates</code>, <code>he3_below_zero</code>, <code>he43_pairs_sum_to_zero</code>, <code>he56_correct_bracketing</code>, <code>he72_will_it_fly</code>, <code>mbpp17_square_perimeter</code>, <code>mbpp234_cube_volume</code>) and one speed win (<code>mbpp224_count_set_bits</code>). The first run's single win, <code>he43_pairs_sum_to_zero</code> on size, is in that list. Tests-only passes were 98 in the first run and 141 in the second, with no empty replies in either. Training loss fell from 0.64 to 0.19 in the first run and from 1.05 to 0.12 in the second. Neither run hit its time cap.</p>
+
+<h3 id="s5-2"><span class="n">5.2</span>Direct English-to-assembly <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h3>
+<div class="tw"><table><caption>Table 2. Direct English-to-assembly on the held-out set, tests only. The first 0.5B run scored 58 of 78 tasks; the second run and the 7B scored all 78. Same sources as Table 1, plus <code>runs/base7b</code> for the 7B English numbers.</caption><thead><tr><th></th><th class="num">r1 0.5B (n = 58)</th><th class="num">r2 0.5B (n = 78)</th><th class="num">Untrained 7B (n = 78)</th></tr></thead><tbody>
+<tr><td>pass@1</td><td class="num">1.7%</td><td class="num">9.0%</td><td class="num">0%</td></tr>
+<tr><td>pass@5</td><td class="num">3.4%</td><td class="num">10.3%</td><td class="num">3.9%</td></tr>
+<tr><td>Greedy passes</td><td class="num">1</td><td class="num">7</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p>On the second run's greedy decode, the 71 failures were 47 wrong answers, 9 timeouts, 8 that did not assemble, and 7 crashes. Mean size versus gcc <code>-O2</code> on the passing second-run listings was 1.13×.</p>
+
+<h2 id="s6"><span class="n">6</span>Scaling from r1 to r2 <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>Unique programs rose from 2,936 to 83,484, about 28×, and training examples from 9,126 to 435,448, about 48×. Verified-chain rate rose only 2.82 percentage points, from 5.91% to 8.73%. Task-goals with a verified pass nearly doubled, from 25 to 49, and win task-goals rose from 1 to 9, enough to pass the untrained 7B on that one count. English-to-assembly pass@1 rose from 1.7% on a 58-task subset to 9.0% on the full 78. The 15% verified-chain gate was not met (102 verified chains; 15% of 1,168 is 175). Win task-goals per GPU-hour fell slightly, from 1.96 to 1.75, because training went from 0.26 hours to 4.94 hours, and both figures remain well below the 7B's 9.69.</p>
+<p>The first run's low unique-task count is why the second run was built. The second run is large enough that a remaining gap on verified passes is evidence about the 0.5B, not about a shortage of programs.</p>
+
+<h2 id="s7"><span class="n">7</span>Caveats <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<ul>
+<li>These are fine-tunes of an already trained 0.5B, not from-scratch (random-init) runs. A weak from-scratch result is not implied, and a from-scratch run is not justified by these numbers.</li>
+<li>The 7B comparison includes no training cost, which is the right comparison for an untrained baseline, and it makes the 0.5B's per-GPU-hour figures look worse as the training set grows.</li>
+<li>Wins are verified plus the compiler bar plus the 5,000-input v3.1 re-check. The round-9 held-back audit generators were not re-run on these wins.</li>
+<li>The first run's English-to-assembly eval covered 58 of 78 held-out tasks. Comparisons of pass@1 and pass@5 with the second run should be read with that difference in mind; greedy pass counts (1 vs 7) are the safer contrast.</li>
+<li>Twenty-six validation task ids enter training only through round-9 edit pairs. They are not in this held-out eval.</li>
+</ul>
+
+<h2 id="s8"><span class="n">8</span>Verdict and recommendation <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The verdict is the same after both runs: <strong>not close, and not yet a case for a from-scratch run</strong>. More unique programs moved the 0.5B in the right direction, and it is ahead of the untrained 7B on win task-goals and on direct English-to-assembly. It is not ahead on verified edit passes, and including training it is not cheaper per GPU-hour. Both pre-registered gates were missed.</p>
+<p><strong>Recommendation: go bigger in model size on this same data, not in another 0.5B data-collection round, and not from scratch.</strong> The planned next test is a 1.5B full fine-tune on the same 83,484-program set, under the same two gates. Another 0.5B run with still more unique programs is lower priority: unique programs already rose 28× and verified chains rose only 2.82 points. A random-init 0.5B would be a different, harder question, and these results do not support starting it.</p>
+
+<h2 id="s9"><span class="n">9</span>What is public <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The public repository is <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a>. This report is published with the summary artifacts under <code>results/runs/smallmodel-r1/</code> and <code>results/runs/smallmodel-r2/</code>, and with the license note at <code>docs/big75k-licenses.md</code>. The training sets (C source, assembly, English specs, and <code>train.jsonl</code>), checkpoints, and fine-tuned weights are not published. ExeBench itself remains available under its own terms from its authors.</p>
+
+
+<h2 id="cite">How to cite</h2>
+<p>This is a working paper. It is shared so others can read, discuss and cite it, and it is updated as the work moves forward. Please cite the revision you read, give its date, and say when you accessed the page. Earlier revisions are listed in the revision history. Results here have not been peer reviewed.</p>
+<p class="cite-ref">Wilson, B. (2026). <em>A 0.5B fine-tune on 83k programs still is not a cheaper 7B</em> (Working paper, Revision 1, 6 December 2026). Abundant Frontier Institute. <a href="https://abundantfrontier.org/lab/e2m/report-12/">https://abundantfrontier.org/lab/e2m/report-12/</a></p>
+<pre class="cite-bib"><code>@techreport{wilson2026e2mreport12,
+  author      = {Wilson, Boyd},
+  title       = {A 0.5B fine-tune on 83k programs still is not a cheaper 7B},
+  institution = {Abundant Frontier Institute},
+  type        = {Working paper},
+  number      = {Revision 1},
+  year        = {2026},
+  month       = {dec},
+  url         = {https://abundantfrontier.org/lab/e2m/report-12/},
+  note        = {Living document; last updated 6 December 2026. Accessed YYYY-MM-DD}
+}</code></pre>
+
+<section class="revhist" id="revhist">
+<h2>Revision history</h2>
+<ol>
+<li><b>Revision 1</b> <span class="when">6 December 2026 (America/Los_Angeles)</span><br>First version of technical report 12: the 0.5B fine-tunes (smallmodel-r1 and smallmodel-r2) versus the untrained 7B. The second run used 83,484 unique programs and reached 8.73% verified edit chains and 9 win task-goals, versus 27.23% and 5 for the 7B. Direct English-to-assembly pass@1 was 9.0% versus 0%. Both pre-registered gates were missed. Training data and weights are not released. Numbers come from <code>results/runs/smallmodel-r1/</code>, <code>results/runs/smallmodel-r2/</code>, and the repair-pilot baseline.</li>
+</ol>
+</section>
+
+</main>
+<footer>Living paper · Revision 1 · Last updated 6 December 2026 · Abundant Frontier Institute Lab · Working paper · <a href="../report-11/index.html">Technical report 11</a> · <a href="../report-10/index.html">Technical report 10</a> · <a href="../report-9/index.html">Technical report 9</a> · <a href="../concept/index.html">Concept paper</a></footer>
+</body>
+</html>

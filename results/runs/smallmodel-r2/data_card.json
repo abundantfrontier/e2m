@@ -1,0 +1,231 @@
+{
+ "built": "2026-12-06 07:07 PST",
+ "heldout_tasks": 78,
+ "val_tasks": 90,
+ "big75k_card": {
+  "built": "2026-12-06 07:03 PST",
+  "scan": {
+   "train_real_simple_io": {
+    "rows": 42769,
+    "trivial_source": 12586,
+    "main_or_empty_name": 1098,
+    "too_few_inputs": 4669,
+    "pointer_return": 1049,
+    "heldout": 1244,
+    "forbidden_call": 164,
+    "bad_signature": 1135,
+    "name_in_heldout_val": 392,
+    "struct_or_union": 771,
+    "goto": 233,
+    "too_long": 22,
+    "too_many_int_args": 65,
+    "c_difflib>=0.92": 26,
+    "nested_pointer": 41,
+    "too_many_fp_args": 21,
+    "kept": 16177,
+    "dup_body_exact": 3076
+   },
+   "train_synth_simple_io": {
+    "rows": 640116,
+    "too_few_inputs": 96699,
+    "struct_or_union": 170485,
+    "bad_signature": 86565,
+    "pointer_return": 9533,
+    "main_or_empty_name": 22639,
+    "forbidden_call": 44675,
+    "trivial_source": 14906,
+    "heldout": 1863,
+    "too_many_int_args": 2524,
+    "goto": 3204,
+    "nested_pointer": 1008,
+    "too_long": 122,
+    "name_in_heldout_val": 413,
+    "too_many_fp_args": 63,
+    "kept": 164189,
+    "dup_body_exact": 21215,
+    "varargs": 11,
+    "c_difflib>=0.92": 2
+   },
+   "train_synth_rich_io": {
+    "rows": 107250,
+    "bad_signature": 25036,
+    "struct_or_union": 24480,
+    "too_few_inputs": 22431,
+    "forbidden_call": 4049,
+    "pointer_return": 504,
+    "main_or_empty_name": 426,
+    "goto": 469,
+    "too_many_int_args": 574,
+    "nested_pointer": 327,
+    "heldout": 230,
+    "trivial_source": 103,
+    "name_in_heldout_val": 109,
+    "too_long": 24,
+    "too_many_fp_args": 14,
+    "kept": 25164,
+    "dup_body_exact": 3308,
+    "varargs": 2
+   },
+   "train_real_compilable": {
+    "rows": 885074,
+    "bad_signature": 79797,
+    "too_few_inputs": 76796,
+    "main_or_empty_name": 138220,
+    "struct_or_union": 63714,
+    "forbidden_call": 141181,
+    "trivial_source": 51438,
+    "nested_pointer": 13356,
+    "pointer_return": 14487,
+    "goto": 5055,
+    "too_many_int_args": 5868,
+    "name_in_heldout_val": 2519,
+    "heldout": 7588,
+    "varargs": 8889,
+    "too_long": 1002,
+    "too_many_fp_args": 319,
+    "bad_name": 471,
+    "kept": 187681,
+    "dup_body_exact": 86646,
+    "c_difflib>=0.92": 47
+   },
+   "train_synth_compilable": {
+    "rows": 4159373,
+    "struct_or_union": 1068215,
+    "bad_signature": 938162,
+    "too_few_inputs": 309666,
+    "forbidden_call": 569324,
+    "main_or_empty_name": 215591,
+    "nested_pointer": 38587,
+    "varargs": 22559,
+    "too_many_int_args": 21121,
+    "goto": 41792,
+    "pointer_return": 57657,
+    "trivial_source": 27393,
+    "too_long": 2457,
+    "heldout": 6489,
+    "name_in_heldout_val": 1645,
+    "kept": 421127,
+    "dup_body_exact": 417234,
+    "too_many_fp_args": 347,
+    "c_difflib>=0.92": 6,
+    "bad_name": 1
+   }
+  },
+  "neardup": {
+   "in": 814338,
+   "near_dup_dropped": 14182,
+   "kept": 800156,
+   "kept_by_split": {
+    "train_real_simple_io": 15491,
+    "train_synth_simple_io": 164186,
+    "train_synth_rich_io": 25164,
+    "train_real_compilable": 174189,
+    "train_synth_compilable": 421126
+   },
+   "dropped_by_split": {
+    "train_real_compilable": 13492,
+    "train_real_simple_io": 686,
+    "train_synth_compilable": 1,
+    "train_synth_simple_io": 3
+   },
+   "difflib_compares": 625959,
+   "rule": "minhash LSH 8x4 on token 5-grams, confirm difflib>=0.92 on normalized body"
+  },
+  "verify": {
+   "run": 800156,
+   "pass": 83871,
+   "reject": {
+    "assemble_error": 62335,
+    "external_call": 365794,
+    "external_reloc": 112099,
+    "capture_fail": 19907,
+    "compile_error": 122667,
+    "stub_passes": 24768,
+    "extract": 2804,
+    "o2_mismatch": 1563,
+    "o0_fail": 3275,
+    "variant_core_fail": 1073
+   },
+   "variants_pass": {
+    "gcc-O0": 83871,
+    "gcc-O1": 83845,
+    "gcc-O2": 83871,
+    "gcc-Os": 83804,
+    "clang-O2": 82835
+   },
+   "variants_fail": {
+    "clang-O2:test_fail": 855,
+    "gcc-Os:test_fail": 65,
+    "clang-O2:compile": 88,
+    "clang-O2:extract": 56,
+    "clang-O2:assemble": 37,
+    "gcc-O1:test_fail": 26,
+    "gcc-Os:extract": 2
+   },
+   "cpu_s_per_cand": 0.072
+  },
+  "describe": {
+   "specs": 84096,
+   "dropped": {
+    "spec_low_adequacy": 43,
+    "spec_bad_json": 170,
+    "spec_no_json": 72,
+    "spec_spec_code": 44,
+    "spec_difflib>=0.9": 49,
+    "spec_spec_short": 9
+   }
+  },
+  "final": {
+   "programs": 83484,
+   "variant_samples": 416295,
+   "by_split": {
+    "train_synth_compilable": 22164,
+    "train_real_compilable": 39403,
+    "train_real_simple_io": 9632,
+    "train_synth_simple_io": 9987,
+    "train_synth_rich_io": 2298
+   },
+   "heldout_val_ids_in": 0
+  }
+ },
+ "A_edit_pairs": {
+  "in_file": 1672,
+  "kept": 1672,
+  "dropped": {},
+  "by_split": {
+   "train": 1533,
+   "val": 139
+  }
+ },
+ "B_english_asm": {
+  "candidate_train_tasks": 83484,
+  "leak_dropped": {
+   "variant_dup_or_heldout_asm": 24868
+  },
+  "after_leak_filter": 83484,
+  "kept": 391427,
+  "programs": 83484,
+  "variants": {
+   "gcc-O0": 83484,
+   "gcc-O1": 83458,
+   "gcc-O2": 58616,
+   "gcc-Os": 83417,
+   "clang-O2": 82452
+  },
+  "gcc_or_test_fail": {},
+  "target": "5 compiler variants (gcc -O0/-O1/-O2/-Os, clang -O2), each passes all tests in Unicorn; goal: O2/O1/clang=default, Os=size, O0=unoptimized"
+ },
+ "C_synthetic_io": {
+  "kept": 42349,
+  "tasks": 42349,
+  "per_task_cap": 1,
+  "rule": "Unicorn return value (captured at gcc -O0, re-checked on every variant); return-only cases"
+ },
+ "final_checks": {
+  "examples": 435448,
+  "distinct_tasks": 83530,
+  "heldout_task_ids_in_train": 0,
+  "val_task_ids_in_train": 26,
+  "val_ids_only_via_edit_pairs": true
+ }
+}

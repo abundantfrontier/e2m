@@ -69,6 +69,29 @@ Qwen2.5-Coder-7B-Instruct, writing C greedily with no loop, passes **63/78**
 (66/78 pass@5): fine-tuning on the training mix cost the C model about 17
 held-out tasks (46/78 greedy). See `results/round6/SUMMARY.md`.
 
+Rounds 7–9 tried to beat the best of five compiler settings on programs that
+already pass, under successively tighter checkers. Round 9's decision was
+Partial; its numbers are in `results/round9/SUMMARY.md`.
+
+Three follow-up experiments after round 9 are in technical reports 10–12:
+
+- A repair loop that patched failing samples of the untrained 7B raised verified
+  chains from 27.23% to 30.7%, but an equal budget of fresh samples reached
+  52.68%. The pre-registered decision was to drop it. See
+  [report 10](reports/report-10/index.html) and `results/runs/repair-pilot/`.
+- CPU search upgrades: bigger rewrite moves are the size winner (45
+  audit-confirmed wins vs 36 for the baseline, 12 of them new), and llvm-mca
+  guidance is the speed winner (12 confirmed and better on both CPUs, vs 3 and
+  2 for the baseline). See [report 11](reports/report-11/index.html) and
+  `results/runs/search-r10/`.
+- A 0.5B model, fully fine-tuned on 83,484 unique programs, reached 8.73%
+  verified edit chains (up from 5.91% on a 2,936-task first run) against the
+  untrained 7B's 27.23%. It beat the 7B on win task-goals (9 vs 5) and on
+  direct English-to-assembly (pass@1 9.0% vs 0%). Including training cost it is
+  not cheaper per GPU-hour. Training data and weights are not released
+  (ExeBench functions keep mixed per-repo licenses). See
+  [report 12](reports/report-12/index.html) and `results/runs/smallmodel-r2/`.
+
 ## Results
 
 Held-out set (78 tasks). Regenerated from `results/*/RESULTS.json` after each
@@ -122,7 +145,10 @@ Beating the best of five compiler settings on programs that already pass (round 
 | val | speed | 77 | 6 | 3 | 7 | 0.705 |
 
 Validation (90 tasks) numbers, size and instruction ratios, and GPU hours are in
-each round's `results/<round>/SUMMARY.md` and `RESULTS.json`.
+each round's `results/<round>/SUMMARY.md` and `RESULTS.json`. Follow-up
+experiments after round 9 are in `results/runs/repair-pilot/`,
+`results/runs/search-r10/`, `results/runs/smallmodel-r1/` and
+`results/runs/smallmodel-r2/`.
 
 ## Reports
 
@@ -137,6 +163,10 @@ each round's `results/<round>/SUMMARY.md` and `RESULTS.json`.
 | 6. Distilling gcc's lowering into direct assembly (rounds 5 and 5b) | [report-6](https://abundantfrontier.org/lab/e2m/report-6/) | [reports/report-6](reports/report-6/index.html) |
 | 7. The C path's ceiling: a matched repair loop, and an untrained 7B that writes better C than the fine-tuned one (round 6) | [report-7](https://abundantfrontier.org/lab/e2m/report-7/) | [reports/report-7](reports/report-7/index.html) |
 | 8. Beating the compiler on code that already works: blind search does most of it, and our checker needed a second look (round 7) | [report-8](https://abundantfrontier.org/lab/e2m/report-8/) | [reports/report-8](reports/report-8/index.html) |
+| 9. A coverage-guided checker, then beating the compiler again: 42 verified held-out wins, two audit failures (round 8) | [report-9](https://abundantfrontier.org/lab/e2m/report-9/) | [reports/report-9](reports/report-9/index.html) |
+| 10. Execution-feedback repair is a worse use of the budget than more samples | [report-10](https://abundantfrontier.org/lab/e2m/report-10/) | [reports/report-10](reports/report-10/index.html) |
+| 11. Search upgrades: bigger moves help size, llvm-mca guidance helps speed | [report-11](https://abundantfrontier.org/lab/e2m/report-11/) | [reports/report-11](reports/report-11/index.html) |
+| 12. A 0.5B fine-tune on 83k programs still is not a cheaper 7B | [report-12](https://abundantfrontier.org/lab/e2m/report-12/) | [reports/report-12](reports/report-12/index.html) |
 
 The repo copies are the HTML sources (open them locally or through a static
 file server; `reports/style.css` is shared). `reports/CHANGELOG.md` lists
@@ -256,4 +286,4 @@ Each report has a "How to cite" section with BibTeX. For the project as a whole:
 }
 ```
 
-<sub>Last synced results as of 2026-11-30.</sub>
+<sub>Last synced results as of 2026-12-06.</sub>

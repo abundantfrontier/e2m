@@ -1,0 +1,17 @@
+{
+ "examples": 9062,
+ "dropped_over_max_len": 64,
+ "tokens_per_epoch": 3742793,
+ "epochs": 2.0,
+ "lr": 2e-05,
+ "max_len": 2048,
+ "tok_budget_per_step": 16384,
+ "steps_planned": 588,
+ "full_finetune": true,
+ "base": "runs/models/Qwen2.5-Coder-0.5B-Instruct",
+ "steps_done": 588,
+ "time_cap_hit": false,
+ "final_loss_avg25": 0.1912,
+ "first_loss_avg25": 0.6448,
+ "train_hours": 0.2567
+}

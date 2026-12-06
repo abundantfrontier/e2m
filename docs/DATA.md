@@ -22,20 +22,53 @@ Files larger than the repository limits are left out. Each can be rebuilt from t
 | `data/scaled/variants.jsonl` | 135.7 MB | training data or cache; regenerate (docs/DATA.md) |
 | `data/sweep-cache.jsonl` | 79.7 MB | starter sweep output; `python -m e2m.data.sweep` (docs/DATA.md) |
 | `data/variants.jsonl` | 19.5 MB | starter sweep output; `python -m e2m.data.sweep` (docs/DATA.md) |
-| `runs/c-then-asm/eval.jsonl` | 1.0 MB | per-task outputs; kept with the run |
-| `runs/dpo/eval.jsonl` | 1.7 MB | per-task outputs; kept with the run |
-| `runs/loop-c-then-asm-heldout/loop.jsonl` | 2.5 MB | per-task outputs; kept with the run |
-| `runs/loop-dpo-heldout/loop.jsonl` | 4.8 MB | per-task outputs; kept with the run |
-| `runs/loop-lora1-heldout/loop.jsonl` | 2.6 MB | per-task outputs; kept with the run |
-| `runs/loop-lora1-val/loop.jsonl` | 1.3 MB | per-task outputs; kept with the run |
-| `runs/loop-lora2-heldout/loop.jsonl` | 2.3 MB | per-task outputs; kept with the run |
-| `runs/loop-lora2-val/loop.jsonl` | 1.0 MB | per-task outputs; kept with the run |
+| `e2m/big/run_big.sh` | 3.0 KB | workstation launch wrapper; not published |
+| `e2m/big/run_r2.sh` | 6.0 KB | workstation launch wrapper; not published |
+| `e2m/loop/smallmodel_run.sh` | 2.3 KB | workstation launch wrapper; not published |
+| `runs/asm-distill-7b-v2/eval.jsonl` | 701.4 KB | per-task outputs; kept with the run, not published |
+| `runs/asm-distill-7b-v2/loss.jsonl` | 5.7 KB | per-task outputs; kept with the run, not published |
+| `runs/asm-distill-7b/eval.jsonl` | 677.8 KB | per-task outputs; kept with the run, not published |
+| `runs/asm-distill-7b/loss.jsonl` | 20.7 KB | per-task outputs; kept with the run, not published |
+| `runs/c-only-7b/eval.jsonl` | 323.1 KB | per-task outputs; kept with the run, not published |
+| `runs/c-only-7b/loss.jsonl` | 36.1 KB | per-task outputs; kept with the run, not published |
+| `runs/c-then-asm/eval.jsonl` | 1.0 MB | per-task outputs; kept with the run, not published |
+| `runs/c-then-asm/loss.jsonl` | 35.9 KB | per-task outputs; kept with the run, not published |
+| `runs/dpo/eval.jsonl` | 1.7 MB | per-task outputs; kept with the run, not published |
+| `runs/dpo/loss.jsonl` | 848.9 KB | per-task outputs; kept with the run, not published |
+| `runs/dpo2/collapse.jsonl` | 1.0 KB | per-task outputs; kept with the run, not published |
+| `runs/dpo2/eval.jsonl` | 747.3 KB | per-task outputs; kept with the run, not published |
+| `runs/dpo2/loss.jsonl` | 308.8 KB | per-task outputs; kept with the run, not published |
+| `runs/loop-asm-distill-7b-v2-heldout-c-then-asm/loop.jsonl` | 241.7 KB | per-task outputs; kept with the run, not published |
+| `runs/loop-asm-distill-heldout-c-then-asm/loop.jsonl` | 514.5 KB | per-task outputs; kept with the run, not published |
+| `runs/loop-base-c-heldout/loop.jsonl` | 541.5 KB | per-task outputs; kept with the run, not published |
+| `runs/loop-c-only-7b-heldout/loop.jsonl` | 378.4 KB | per-task outputs; kept with the run, not published |
+| `runs/loop-c-only-7b-val/loop.jsonl` | 353.5 KB | per-task outputs; kept with the run, not published |
+| `runs/loop-c-then-asm-heldout/loop.jsonl` | 2.5 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-dpo-heldout/loop.jsonl` | 4.8 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-lora1-heldout/loop.jsonl` | 2.6 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-lora1-val/loop.jsonl` | 1.3 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-lora2-heldout/loop.jsonl` | 2.3 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-lora2-val/loop.jsonl` | 1.0 MB | per-task outputs; kept with the run, not published |
 | `runs/loop-pipeline/stage.txt` | 19 B | pipeline resume state; not a result |
 | `runs/loop-pipeline/wrapper.pid` | 8 B | pipeline resume state; not a result |
-| `runs/loop-qlora7b-v2-heldout/loop.jsonl` | 2.2 MB | per-task outputs; kept with the run |
-| `runs/loop-reject-rewritten/loop.jsonl` | 3.5 MB | per-task outputs; kept with the run |
-| `runs/loop-reject-train/loop.jsonl` | 7.3 MB | per-task outputs; kept with the run |
-| `runs/lora1/eval.jsonl` | 1.7 MB | per-task outputs; kept with the run |
+| `runs/loop-qlora7b-v2-heldout/loop.jsonl` | 2.2 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-reject-rewritten/loop.jsonl` | 3.5 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-reject-train/loop.jsonl` | 7.3 MB | per-task outputs; kept with the run, not published |
+| `runs/loop-smoke/loop.jsonl` | 4.2 KB | per-task outputs; kept with the run, not published |
+| `runs/lora1/eval.jsonl` | 1.7 MB | per-task outputs; kept with the run, not published |
+| `runs/lora1/loss.jsonl` | 15.4 KB | per-task outputs; kept with the run, not published |
+| `runs/lora2/eval.jsonl` | 712.9 KB | per-task outputs; kept with the run, not published |
+| `runs/lora2/loss.jsonl` | 35.8 KB | per-task outputs; kept with the run, not published |
+| `runs/qlora7b-v2/eval.jsonl` | 721.9 KB | per-task outputs; kept with the run, not published |
+| `runs/qlora7b-v2/loss.jsonl` | 35.9 KB | per-task outputs; kept with the run, not published |
+| `runs/qlora7b/eval.jsonl` | 923.6 KB | per-task outputs; kept with the run, not published |
+| `runs/qlora7b/loss.jsonl` | 15.5 KB | per-task outputs; kept with the run, not published |
+| `runs/r9-lora-pilot/loss.jsonl` | 1008 B | per-task outputs; kept with the run, not published |
+| `runs/repair-pilot/cands.jsonl` | 1.4 MB | per-task outputs; kept with the run, not published |
+| `runs/repair-pilot/extras.jsonl` | 444.5 KB | per-task outputs; kept with the run, not published |
+| `runs/repair-pilot/repairs.jsonl` | 1.2 MB | per-task outputs; kept with the run, not published |
+| `runs/repair-pilot/tasks.jsonl` | 44.3 KB | per-task outputs; kept with the run, not published |
+| `runs/repair-pilot/verify.jsonl` | 48.0 KB | per-task outputs; kept with the run, not published |
 | `runs/round2/stage.txt` | 17 B | pipeline resume state; not a result |
 | `runs/round2b/stage.txt` | 24 B | pipeline resume state; not a result |
 | `runs/round2b/wrapper.pid` | 8 B | pipeline resume state; not a result |
@@ -95,6 +128,10 @@ Files larger than the repository limits are left out. Each can be rebuilt from t
 | `runs/round9/stage.txt` | 5 B | pipeline resume state; not a result |
 | `runs/round9/train_search.jsonl` | 644.6 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
 | `runs/round9/val_log_pairs.jsonl` | 251.5 KB | round 9 per-task rows (assembly, counterexamples); kept with the run |
+| `runs/search-r10/audit_rows.jsonl` | 73.1 KB | per-task outputs; kept with the run, not published |
+| `runs/search-r10/kc_verify.jsonl` | 338.4 KB | per-task outputs; kept with the run, not published |
+| `runs/smallmodel-r1/train.jsonl` | 12.0 MB | training data not published (ExeBench-derived functions keep mixed per-repo licenses) |
+| `runs/smallmodel-r2/train.jsonl` | 490.5 MB | training data not published (ExeBench-derived functions keep mixed per-repo licenses) |
 | `tasks/scaled.jsonl` | 5.0 MB | ExeBench/AnghaBench-derived pool; rebuild with `python -m e2m.scale` (docs/DATA.md) |
 
 ## Rebuilding
@@ -104,3 +141,4 @@ Files larger than the repository limits are left out. Each can be rebuilt from t
 3. Scaled pool: `python -m e2m.scale --target 3000 --jobs 16` (needs a local Ollama with `qwen3:14b`), then `python -m e2m.data.sweep --tasks tasks/scaled.jsonl --out data/scaled --compilers gcc,clang --grid reduced --jobs 16 --llvm-seeds 0`.
 4. Spec rewrites and the training mix: `python -m e2m.loop rewrite` and `python -m e2m.loop mix`; round pipelines build their own derived files (see the README).
 5. Per-task model outputs (`eval.jsonl`, `loop.jsonl`, `hybrid.jsonl`) are regenerated by the eval and loop commands.
+6. The 0.5B small-model training set (ExeBench-derived C, assembly, English specs, and `train.jsonl`) and the fine-tuned weights are not published. ExeBench function bodies keep their original GitHub licenses, which are mixed. See docs/big75k-licenses.md and reports/report-12.

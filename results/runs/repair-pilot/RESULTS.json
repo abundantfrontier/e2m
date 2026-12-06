@@ -1,0 +1,140 @@
+{
+ "task_goals": 146,
+ "k": 8,
+ "samples": 1168,
+ "chains_failing_tests": 813,
+ "repair_calls": 622,
+ "repair_attempt1_calls": 320,
+ "repair_attempt2_calls": 302,
+ "extra_samples": 622,
+ "failing_chain_subset": {
+  "failing_chains": 813,
+  "attempted": 320,
+  "weight": 2.541,
+  "raw_counts_among_attempted": {
+   "base_ok": 0,
+   "base_win": 0,
+   "rep_ok": 16,
+   "rep_win": 1,
+   "eq_ok": 117,
+   "eq_win": 5,
+   "rep_calls": 622,
+   "rep_tests_pass": 20,
+   "rep_new_ok": 16,
+   "rep_new_win": 1,
+   "eq_new_ok": 117,
+   "eq_new_win": 5
+  },
+  "rescue_rate_repair_pct": 5.0,
+  "rescue_rate_equal_budget_pct": 36.56
+ },
+ "sample_level": {
+  "baseline_tests_pass": [
+   355,
+   1168,
+   30.39
+  ],
+  "counts_note": "repair and equal-budget counts are estimates for the full sample set (attempted failing chains weighted by failing/attempted)",
+  "baseline_verified": [
+   318.0,
+   1168,
+   27.23
+  ],
+  "repair_chain_verified": [
+   358.6,
+   1168,
+   30.7
+  ],
+  "equal_budget_chain_verified": [
+   615.3,
+   1168,
+   52.68
+  ],
+  "baseline_wins": [
+   6.0,
+   1168,
+   0.51
+  ],
+  "repair_chain_wins": [
+   8.5,
+   1168,
+   0.73
+  ],
+  "equal_budget_chain_wins": [
+   18.7,
+   1168,
+   1.6
+  ],
+  "repair_minus_baseline_pp": 3.47,
+  "repair_minus_equal_budget_pp": -21.98
+ },
+ "equal_budget_k_plus_R": {
+  "samples": 1790,
+  "verified": 454.0,
+  "verified_rate_pct": 25.36,
+  "baseline_verified_rate_pct": 27.23
+ },
+ "task_goal_level": {
+  "base_ok_any": 110,
+  "rep_ok_any": 113,
+  "eq_ok_any": 124,
+  "base_win_any": 5,
+  "rep_win_any": 6,
+  "eq_win_any": 6
+ },
+ "per_call": {
+  "repair_calls": 622,
+  "repair_calls_tests_pass": 20,
+  "repair_calls_verified": 16,
+  "repair_calls_qualifying_verified_win": 1,
+  "fresh_calls": 622,
+  "fresh_tests_pass": 149,
+  "fresh_verified": 136,
+  "fresh_win": 5,
+  "repair_verified_per_call_pct": 2.57,
+  "fresh_verified_per_call_pct": 21.86,
+  "repair_win_per_call_pct": 0.16,
+  "fresh_win_per_call_pct": 0.8
+ },
+ "failure_kinds_initial": {
+  "abi": 103,
+  "assemble": 278,
+  "fault": 155,
+  "wrong_output": 277
+ },
+ "repair_by_attempt": {
+  "1": {
+   "calls": 320,
+   "tests_pass": 18,
+   "verified": 14,
+   "wins": 1
+  },
+  "2": {
+   "calls": 302,
+   "tests_pass": 2,
+   "verified": 2,
+   "wins": 0
+  }
+ },
+ "repaired_wins": {
+  "chains_with_new_win": 2.5,
+  "distinct_claims": 1,
+  "audit_pass_task_goals": 1,
+  "audit_failures": 0,
+  "task_goals_new_vs_baseline": 1,
+  "task_goals_new_vs_baseline_and_equal_budget": 1,
+  "equal_budget_new_win_chains": 12.7,
+  "audit_failure_details": []
+ },
+ "kill_rule": {
+  "literal_rule": "repair minus equal-budget chain-level verified pass rate < 5 pp -> drop",
+  "repair_minus_equal_budget_pp": -21.98,
+  "literal_triggers_drop": true,
+  "concept_note_10_4": "fewer than 3 new v3.1-verified (audited) wins, or any false accept -> drop",
+  "new_audited_wins": 1,
+  "false_accepts": 0,
+  "note_10_4_triggers_drop": true,
+  "repair_new_win_chains_minus_equal_budget": -10.2,
+  "recommend": "drop"
+ }
+}

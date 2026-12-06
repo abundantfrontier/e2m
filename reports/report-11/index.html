@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2M technical report 11: Search upgrades: bigger moves help size, llvm-mca guidance helps speed (living paper) · Abundant Frontier Institute</title>
+<meta name="description" content="Living technical report: a CPU-only comparison of three search upgrades on the 146 held-out size and speed jobs. Bigger rewrite moves raise audit-confirmed size wins from 36 to 45. llvm-mca guidance raises confirmed speed wins from 3 to 12, all better on both CPUs. A kill cache of earlier distinguishing inputs is correct but does not improve yield.">
+<meta name="citation_title" content="Search upgrades: bigger moves help size, llvm-mca guidance helps speed">
+<meta name="citation_author" content="Wilson, Boyd">
+<meta name="citation_publication_date" content="2026/12/06">
+<meta name="citation_technical_report_institution" content="Abundant Frontier Institute">
+<meta name="citation_technical_report_number" content="Revision 1">
+<meta name="citation_public_url" content="https://abundantfrontier.org/lab/e2m/report-11/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+<a class="brand" href="https://abundantfrontier.org/"><span class="e">🌾</span><span>Abundant Frontier Institute</span></a>
+<div class="nav-links"><a href="/lab/">Lab</a><a href="../concept/index.html" >Concept paper</a><a href="../report-1/index.html" >Technical report 1</a><a href="../report-2/index.html" >Technical report 2</a><a href="../report-3/index.html" >Technical report 3</a><a href="../report-4/index.html" >Technical report 4</a><a href="../report-5/index.html" >Technical report 5</a><a href="../report-6/index.html" >Technical report 6</a><a href="../report-7/index.html" >Technical report 7</a><a href="../report-8/index.html" >Technical report 8</a><a href="../report-9/index.html" >Technical report 9</a><a href="../report-10/index.html" >Technical report 10</a><a href="../report-11/index.html" class="cur">Technical report 11</a><a href="../report-12/index.html" >Technical report 12</a><span class="badge">Working paper</span></div>
+</div></nav>
+<main class="page">
+<header class="title">
+<div class="kicker">Technical report · eleventh work product</div>
+<h1>Search upgrades: bigger moves help size, llvm-mca guidance helps speed</h1>
+<p class="sub">Technical report 11 of the <em>E2M</em> program. It covers a CPU-only comparison of three search upgrades after round 9, on the same 146 held-out size and speed jobs, under checker v3.1. There was no training and no GPU use.</p>
+<p class="byline"><strong>Boyd Wilson</strong>, Abundant Frontier Institute and Omnibond Systems</p>
+<p class="meta">Living paper · Revision 1 · Last updated 6 December 2026 · Companion to the <a href="../concept/index.html">E2M concept paper</a> and earlier technical reports · All results are from one 24 GB RTX 3090 workstation · Code and data: <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a> · No new weights · CPU only</p>
+</header>
+
+<div class="draftbar"><b>Working paper.</b> You may cite it; see <a href="#cite">How to cite</a>. The numbers come from <code>results/runs/search-r10/SUMMARY.md</code> and <code>RESULTS.json</code>. Arms shared seeds, the per-job loop budget, and the worker count. No figure was re-scored or rounded for this page.</div>
+
+<div class="abstract"><h2>Abstract</h2>
+<p>Round 9's compiler-beating search still left three cheap CPU upgrades untested: score speed jobs with llvm-mca, cache distinguishing inputs that already killed a candidate, and propose larger rewrites. This comparison ran all three, separately and together, against a baseline with the same seeds and the same 100-second job budget.</p>
+<ol>
+<li><strong>Bigger moves are the size winner.</strong>
+<ul>
+<li>On 73 size jobs, the baseline found 36 audit-confirmed wins (0 audit failures, 4 new versus rounds 8 and 9, 13.6 confirmed per CPU-hour).</li>
+<li>The bigger-moves arm found 45 confirmed (2 audit failures, 12 new, 15.9 per CPU-hour). Combining all three upgrades matched that confirmed count but with 4 audit failures.</li>
+</ul></li>
+<li><strong>llvm-mca guidance is the speed winner.</strong>
+<ul>
+<li>On 73 speed jobs, the baseline found 3 confirmed wins (2 of them also better on llvm-mca on both znver3 and skylake, 1 audit failure, 3 new, 1.3 confirmed per CPU-hour).</li>
+<li>The mca-guided arm found 12 confirmed, all better on both CPUs, with 0 audit failures and 12 new (4.1 per CPU-hour). All three upgrades together found 14 confirmed, all also better on both CPUs, 0 audit failures, 14 new.</li>
+</ul></li>
+<li><strong>The kill cache is correct, and it is not why yield improved.</strong>
+<ul>
+<li>On 1,587 baseline candidates it matched the old checker with 0 verdict mismatches, and was 1.27× faster overall (2.63× on rejects only). On its own it did not beat the baseline's confirmed size yield (31 vs 36) and was only slightly ahead on speed (4 vs 3).</li>
+</ul></li>
+</ol>
+</div>
+
+<nav class="toc" aria-label="Contents"><div class="toc-title">Contents</div><ol>
+<li><a href="#s1"><span class="n">1</span>Question and method</a></li>
+<li><a href="#s2"><span class="n">2</span>Results</a></li>
+<li><a href="#s3"><span class="n">3</span>Move yield</a></li>
+<li><a href="#s4"><span class="n">4</span>Caveats</a></li>
+<li><a href="#s5"><span class="n">5</span>Recommendation</a></li>
+<li><a href="#s6"><span class="n">6</span>What is public</a></li>
+<li><a href="#cite"><span class="n"></span>How to cite</a></li>
+<li><a href="#revhist"><span class="n"></span>Revision history</a></li>
+</ol></nav>
+
+<h2 id="s1"><span class="n">1</span>Question and method <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The comparison asked which of three upgrades, if any, should become the default search. The task set is the round-9 held-out pass set, 73 size jobs and 73 speed jobs. Every arm used the same seeds, a 100-second loop budget per job, and 12 workers. Checker v3.1 applied at 5,000 inputs for a win; the audit was 5,000 fresh v3.1 inputs plus 5,000 and 2,000 inputs from the two held-back generators, and llvm-mca on znver3 and skylake. Starts excluded the round-8 search best and the model's best, so each arm had to find wins itself. Round-7 survivors that v3.1 still accepts remained available as starts. The run was CPU only and finished with exit 0 on 5 December 2026.</p>
+<p>A <em>win</em> is verified (tests plus v3.1) and beats the compiler bar by the round-9 rule: strictly smaller for size, at most 0.9× counted instructions for speed. A <em>mca-rule</em> speed win is verified, has llvm-mca better on both CPUs, and has instruction count at most the bar. A <em>claim</em> is either kind of win. A <em>confirmed</em> claim also passes the audit. <em>New</em> means confirmed on a (task, goal) that no audit-confirmed round-8 or 9 search win had. Prior confirmed search wins from those rounds totalled 42 held-out (task, goal) pairs.</p>
+<p>The five arms were: <code>base</code> (round-9 search); <code>mca</code> (llvm-mca cycle guidance, worse of znver3 and skylake versus the bar, speed jobs only; on size jobs this arm is identical to base and was not re-run); <code>kc</code> (a per-task kill cache of earlier distinguishing inputs); <code>big</code> (window rewrites, strength reduction, idiom swaps, register recoloring on size, push/pop pair removal, and window deletes; about 40% of proposals use the new moves); and <code>all</code> (the three upgrades together).</p>
+
+<h2 id="s2"><span class="n">2</span>Results <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<div class="tw"><table><caption>Table 1. Size jobs (73 per arm). Confirmed counts are after the audit. Source: <code>results/runs/search-r10/SUMMARY.md</code> and <code>RESULTS.json</code>.</caption><thead><tr><th>Arm</th><th class="num">CPU-h</th><th class="num">Confirmed</th><th class="num">Audit failures</th><th class="num">New vs r8/r9</th><th class="num">Confirmed / CPU-h</th></tr></thead><tbody>
+<tr><td>base</td><td class="num">2.649</td><td class="num">36</td><td class="num">0</td><td class="num">4</td><td class="num">13.6</td></tr>
+<tr><td>kc</td><td class="num">2.679</td><td class="num">31</td><td class="num">2</td><td class="num">1</td><td class="num">11.6</td></tr>
+<tr><td>big</td><td class="num">2.833</td><td class="num">45</td><td class="num">2</td><td class="num">12</td><td class="num">15.9</td></tr>
+<tr><td>all</td><td class="num">2.848</td><td class="num">45</td><td class="num">4</td><td class="num">11</td><td class="num">15.8</td></tr>
+</tbody></table></div>
+<div class="tw"><table><caption>Table 2. Speed jobs (73 per arm). “+mca” means confirmed and llvm-mca-better on both CPUs. Same sources as Table 1.</caption><thead><tr><th>Arm</th><th class="num">CPU-h</th><th class="num">Confirmed</th><th class="num">Confirmed +mca</th><th class="num">Audit failures</th><th class="num">New vs r8/r9</th><th class="num">Confirmed / CPU-h</th></tr></thead><tbody>
+<tr><td>base</td><td class="num">2.365</td><td class="num">3</td><td class="num">2</td><td class="num">1</td><td class="num">3</td><td class="num">1.3</td></tr>
+<tr><td>mca</td><td class="num">2.928</td><td class="num">12</td><td class="num">12</td><td class="num">0</td><td class="num">12</td><td class="num">4.1</td></tr>
+<tr><td>kc</td><td class="num">2.412</td><td class="num">4</td><td class="num">2</td><td class="num">0</td><td class="num">4</td><td class="num">1.7</td></tr>
+<tr><td>big</td><td class="num">2.320</td><td class="num">3</td><td class="num">3</td><td class="num">0</td><td class="num">3</td><td class="num">1.3</td></tr>
+<tr><td>all</td><td class="num">2.912</td><td class="num">14</td><td class="num">14</td><td class="num">0</td><td class="num">14</td><td class="num">4.8</td></tr>
+</tbody></table></div>
+<p>Across arms, 51 size wins and 23 speed wins were audit-confirmed in at least one arm; 14 of the size wins and all 23 of the speed wins were new versus rounds 8 and 9. The kill-cache check on 1,587 baseline v3.1 candidates (87 accepted, 1,500 rejected) had 0 verdict mismatches, cached 1,357 rejects, and ran in 733.9 s versus 929.5 s for the old path (1.27× overall; 73.9 s versus 194.5 s on rejects only, 2.63×).</p>
+
+<h2 id="s3"><span class="n">3</span>Move yield <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>Among the new moves, the <code>xchg</code> idiom produced the most v3.1-accepted wins (32 in the bigger-moves arm, 40 in the combined arm). Window deletes were tried often but rarely accepted (4 and 9). Register recoloring and a few strength-reduction and push/pop cases contributed a handful. The older round-8 move set still supplied most accepted proposals, as intended: only about 40% of proposals used new moves.</p>
+
+<h2 id="s4"><span class="n">4</span>Caveats <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<ul>
+<li>llvm-mca is run on the whole listing as one block, as in the round-8 and 9 audits, so it prices the static listing rather than the dynamic path.</li>
+<li>The mca arm covers speed jobs only. For size jobs its search is identical to the baseline and was not re-run.</li>
+<li>Starts exclude the round-8 search best and the model's best. That is a harder setting than a warm start from those listings.</li>
+<li>The combined arm matches bigger moves on confirmed size wins but with more audit failures, so it is not a free upgrade for size.</li>
+</ul>
+
+<h2 id="s5"><span class="n">5</span>Recommendation <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>Keep bigger moves as the default for size search, and keep llvm-mca guidance as the default for speed search. The combined arm is the speed winner and is a reasonable default when both goals are run together, with the size audit-failure increase kept in mind. The kill cache can stay on for wall-clock savings; it should not be counted on for more confirmed wins.</p>
+
+<h2 id="s6"><span class="n">6</span>What is public <span class="upd" title="Section last changed">updated 6 Dec 2026</span></h2>
+<p>The public repository is <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a>. This report is published with <code>results/runs/search-r10/SUMMARY.md</code>, <code>RESULTS.json</code>, and the audit-status record. Per-candidate assembly, the llvm-mca cache, and the per-task audit rows are not published.</p>
+
+
+<h2 id="cite">How to cite</h2>
+<p>This is a working paper. It is shared so others can read, discuss and cite it, and it is updated as the work moves forward. Please cite the revision you read, give its date, and say when you accessed the page. Earlier revisions are listed in the revision history. Results here have not been peer reviewed.</p>
+<p class="cite-ref">Wilson, B. (2026). <em>Search upgrades: bigger moves help size, llvm-mca guidance helps speed</em> (Working paper, Revision 1, 6 December 2026). Abundant Frontier Institute. <a href="https://abundantfrontier.org/lab/e2m/report-11/">https://abundantfrontier.org/lab/e2m/report-11/</a></p>
+<pre class="cite-bib"><code>@techreport{wilson2026e2mreport11,
+  author      = {Wilson, Boyd},
+  title       = {Search upgrades: bigger moves help size, llvm-mca guidance helps speed},
+  institution = {Abundant Frontier Institute},
+  type        = {Working paper},
+  number      = {Revision 1},
+  year        = {2026},
+  month       = {dec},
+  url         = {https://abundantfrontier.org/lab/e2m/report-11/},
+  note        = {Living document; last updated 6 December 2026. Accessed YYYY-MM-DD}
+}</code></pre>
+
+<section class="revhist" id="revhist">
+<h2>Revision history</h2>
+<ol>
+<li><b>Revision 1</b> <span class="when">6 December 2026 (America/Los_Angeles)</span><br>First version of technical report 11: the CPU search-upgrade comparison. Bigger moves raised audit-confirmed size wins from 36 to 45 (12 new). llvm-mca guidance raised confirmed speed wins from 3 to 12, all better on both CPUs. The kill cache matched the old checker on 1,587 candidates with 0 mismatches and did not improve yield. Numbers come from <code>results/runs/search-r10/SUMMARY.md</code> and <code>RESULTS.json</code>.</li>
+</ol>
+</section>
+
+</main>
+<footer>Living paper · Revision 1 · Last updated 6 December 2026 · Abundant Frontier Institute Lab · Working paper · <a href="../report-12/index.html">Technical report 12</a> · <a href="../report-10/index.html">Technical report 10</a> · <a href="../report-9/index.html">Technical report 9</a> · <a href="../concept/index.html">Concept paper</a></footer>
+</body>
+</html>
