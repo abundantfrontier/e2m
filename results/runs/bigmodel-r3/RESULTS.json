@@ -1,0 +1,437 @@
+{
+ "generated": "2026-12-07 15:59 PST",
+ "eval": "repair-pilot baseline protocol: 146 held-out task-goals, k=8, T=0.8, top_p 0.95, 1024 new tokens, round-9 edit prompt; verified = all tests + v3.1 (2,000 inputs); win = verified + beats compiler bar + 5,000-input recheck. English->asm: 78 held-out tasks.",
+ "rows": {
+  "untrained_7b": {
+   "chain_pass": 318,
+   "chains": 1168,
+   "taskgoals_pass": 110,
+   "taskgoals": 146,
+   "chain_wins": 6,
+   "taskgoal_wins": 5,
+   "gen_gpu_h": 0.5161,
+   "train_gpu_h": 0.0,
+   "src": "runs/repair-pilot (baseline arm; phase 1 1842 s + 16 s model load, logs/repair-pilot.log)",
+   "english_pass_at_1": 0.0,
+   "english_pass_at_5": 0.0385,
+   "english_src": "runs/base7b/log (78 held-out, untrained 7B)",
+   "chain_pass_pct": 27.23,
+   "total_gpu_h": 0.5161,
+   "label": "Untrained 7B (4-bit)",
+   "english_heldout": {
+    "pass_at_1": 0.0,
+    "pass_at_5": 0.0385
+   },
+   "verified_samples_per_gpu_h_incl_train": 616.16,
+   "win_taskgoals_per_gpu_h_incl_train": 9.69
+  },
+  "smallmodel-r1": {
+   "chains": 1168,
+   "taskgoals": 146,
+   "taskgoals_generated": 146,
+   "tests_pass": 98,
+   "chain_pass": 69,
+   "chain_wins": 1,
+   "taskgoals_pass": 25,
+   "taskgoal_wins": 1,
+   "win_taskgoals": [
+    "he43_pairs_sum_to_zero/size"
+   ],
+   "empty_asm": 0,
+   "train_gpu_h": 0.2567,
+   "gen_gpu_h": 0.2529,
+   "english_gpu_h": 0.5046,
+   "chain_pass_pct": 5.91,
+   "total_gpu_h": 1.0142,
+   "label": "r1 0.5B (9k ex)",
+   "english_heldout": {
+    "n": 58,
+    "pass_at_1": 0.017241379310344827,
+    "pass_at_5": 0.034482758620689655,
+    "size_ratio_vs_gcc_o2": 1.8484848484848484,
+    "greedy_categories": {
+     "wrong_answer": 27,
+     "doesnt_assemble": 13,
+     "timeout": 11,
+     "crash": 6,
+     "pass": 1
+    },
+    "sample_categories": {
+     "doesnt_assemble": 101,
+     "wrong_answer": 122,
+     "crash": 26,
+     "timeout": 37,
+     "pass": 4
+    }
+   },
+   "verified_samples_per_gpu_h_incl_train": 135.4,
+   "win_taskgoals_per_gpu_h_incl_train": 1.96
+  },
+  "smallmodel-r2": {
+   "chains": 1168,
+   "taskgoals": 146,
+   "taskgoals_generated": 146,
+   "tests_pass": 141,
+   "chain_pass": 102,
+   "chain_wins": 9,
+   "taskgoals_pass": 49,
+   "taskgoal_wins": 9,
+   "win_taskgoals": [
+    "he152_compare_scores/size",
+    "he26_remove_duplicates/size",
+    "he3_below_zero/size",
+    "he43_pairs_sum_to_zero/size",
+    "he56_correct_bracketing/size",
+    "he72_will_it_fly/size",
+    "mbpp17_square_perimeter/size",
+    "mbpp224_count_set_bits/speed",
+    "mbpp234_cube_volume/size"
+   ],
+   "empty_asm": 0,
+   "train_gpu_h": 4.9437,
+   "gen_gpu_h": 0.2034,
+   "english_gpu_h": 0.3786,
+   "chain_pass_pct": 8.73,
+   "total_gpu_h": 5.5257,
+   "label": "r2 0.5B (83k programs)",
+   "english_heldout": {
+    "n": 78,
+    "pass_at_1": 0.08974358974358974,
+    "pass_at_5": 0.10256410256410256,
+    "size_ratio_vs_gcc_o2": 1.125511201548068,
+    "greedy_categories": {
+     "wrong_answer": 47,
+     "pass": 7,
+     "doesnt_assemble": 8,
+     "crash": 7,
+     "timeout": 9
+    },
+    "sample_categories": {
+     "wrong_answer": 251,
+     "timeout": 29,
+     "doesnt_assemble": 35,
+     "crash": 53,
+     "pass": 22
+    }
+   },
+   "verified_samples_per_gpu_h_incl_train": 19.82,
+   "win_taskgoals_per_gpu_h_incl_train": 1.75
+  },
+  "bigmodel-r3-a7b": {
+   "chains": 1168,
+   "taskgoals": 146,
+   "taskgoals_generated": 146,
+   "tests_pass": 85,
+   "chain_pass": 56,
+   "chain_wins": 14,
+   "taskgoals_pass": 36,
+   "taskgoal_wins": 9,
+   "win_taskgoals": [
+    "he146_special_filter/size",
+    "he36_fizz_buzz/size",
+    "he3_below_zero/size",
+    "he66_digit_sum_upper/size",
+    "he82_prime_length/size",
+    "he8_sum_product/size",
+    "mbpp17_square_perimeter/size",
+    "mbpp244_next_square/size",
+    "mbpp32_max_prime_factor/size"
+   ],
+   "empty_asm": 0,
+   "train_gpu_h": 10.1873,
+   "gen_gpu_h": 1.3734,
+   "english_gpu_h": 1.1166,
+   "chain_pass_pct": 4.79,
+   "total_gpu_h": 12.6773,
+   "english_heldout": {
+    "n": 78,
+    "pass_at_1": 0.05128205128205128,
+    "pass_at_5": 0.10256410256410256,
+    "size_ratio_vs_gcc_o2": 1.0173611111111112,
+    "greedy_categories": {
+     "wrong_answer": 62,
+     "crash": 8,
+     "pass": 4,
+     "doesnt_assemble": 2,
+     "timeout": 2
+    }
+   },
+   "label": "7B QLoRA",
+   "verified_samples_per_gpu_h_incl_train": 4.84,
+   "win_taskgoals_per_gpu_h_incl_train": 0.78,
+   "gen_gpu_h_crashed_attempt": 0.1228
+  },
+  "bigmodel-r3-b15": {
+   "chains": 1168,
+   "taskgoals": 146,
+   "taskgoals_generated": 146,
+   "tests_pass": 121,
+   "chain_pass": 90,
+   "chain_wins": 9,
+   "taskgoals_pass": 47,
+   "taskgoal_wins": 7,
+   "win_taskgoals": [
+    "he121_sum_odd_even_idx/size",
+    "he121_sum_odd_even_idx/speed",
+    "he43_pairs_sum_to_zero/size",
+    "he78_hex_key/size",
+    "he85_sum_even_odd_idx/size",
+    "mbpp17_square_perimeter/size",
+    "mbpp8_square_nums/size"
+   ],
+   "empty_asm": 0,
+   "train_gpu_h": 11.2627,
+   "gen_gpu_h": 0.455,
+   "english_gpu_h": 0.4909,
+   "chain_pass_pct": 7.71,
+   "total_gpu_h": 12.2086,
+   "english_heldout": {
+    "n": 78,
+    "pass_at_1": 0.07692307692307693,
+    "pass_at_5": 0.16666666666666666,
+    "size_ratio_vs_gcc_o2": 1.1228956228956228,
+    "greedy_categories": {
+     "crash": 7,
+     "wrong_answer": 51,
+     "pass": 6,
+     "timeout": 6,
+     "doesnt_assemble": 8
+    }
+   },
+   "label": "1.5B full FT",
+   "verified_samples_per_gpu_h_incl_train": 7.68,
+   "win_taskgoals_per_gpu_h_incl_train": 0.6
+  }
+ },
+ "arms": {
+  "a7b": {
+   "train": {
+    "arm": "a7b",
+    "label": "7B QLoRA",
+    "base": "runs/models/Qwen2.5-Coder-7B-Instruct",
+    "mode": "qlora",
+    "examples": 104244,
+    "tokens": 33657450,
+    "epochs": 1,
+    "lr": 0.0001,
+    "schedule": "linear warmup (total/30 steps) then cosine to 0.1x",
+    "max_len": 2048,
+    "tok_budget_per_step": 16384,
+    "micro_tokens": 4096,
+    "steps_planned": 2787,
+    "grad_clip": 1.0,
+    "gradient_checkpointing": true,
+    "lora_rank": 64,
+    "lora_alpha": 128,
+    "lora_dropout": 0.0,
+    "quant": "nf4 double-quant, bf16 compute",
+    "target_modules": "all attention + MLP projections",
+    "optimizer": "AdamW (0.9, 0.999), LoRA params only",
+    "trainable_params": 161480704,
+    "steps_done": 2787,
+    "time_cap_hit": false,
+    "first_loss_avg25": 0.7285,
+    "final_loss_avg25": 0.1971,
+    "train_hours": 10.1873,
+    "resumed_from_step": 0
+   },
+   "probe": {
+    "arm": "a7b",
+    "steps_timed": 20,
+    "tokens_timed": 254877,
+    "seconds": 271.9,
+    "tokens_per_s": 937.3,
+    "peak_mem_gb": 19.16,
+    "load_s": 5.3,
+    "micro": 4096,
+    "losses": [
+     0.596,
+     1.12,
+     0.558,
+     1.018,
+     0.926,
+     0.751,
+     0.528,
+     0.517,
+     0.584,
+     0.641,
+     0.571,
+     0.5,
+     0.511,
+     0.529,
+     0.472,
+     0.507,
+     0.513,
+     0.491,
+     0.291,
+     0.514,
+     0.516,
+     0.477,
+     0.414,
+     0.467
+    ]
+   },
+   "selection": {
+    "budget_tokens": 33658443,
+    "tokens": 33657450,
+    "examples": 104244,
+    "tiers": {
+     "edit": {
+      "kept": 1632,
+      "available": 1632
+     },
+     "synthetic_io": {
+      "kept": 10000,
+      "available": 10000
+     },
+     "variant1": {
+      "kept": 83246,
+      "available": 83246
+     },
+     "variant2": {
+      "kept": 9366,
+      "available": 83134
+     }
+    },
+    "by_src": {
+     "edit": 1632,
+     "english_asm:clang-O2": 24694,
+     "english_asm:gcc-O1": 407,
+     "english_asm:gcc-O2": 58090,
+     "english_asm:gcc-Os": 9421,
+     "synthetic_io": 10000
+    },
+    "programs": 83246,
+    "dropped_over_max_len": 3551,
+    "seed": 1234,
+    "train_hours_target": 10.5,
+    "probe_tokens_per_s": 937.3,
+    "src": "runs/smallmodel-r2/train.jsonl"
+   }
+  },
+  "b15": {
+   "train": {
+    "arm": "b15",
+    "label": "1.5B full FT",
+    "base": "runs/models/Qwen2.5-Coder-1.5B-Instruct",
+    "mode": "full8bit",
+    "examples": 341110,
+    "tokens": 110332379,
+    "epochs": 1,
+    "lr": 1e-05,
+    "schedule": "linear warmup (total/30 steps) then cosine to 0.1x",
+    "max_len": 2048,
+    "tok_budget_per_step": 16384,
+    "micro_tokens": 2048,
+    "steps_planned": 9114,
+    "grad_clip": 1.0,
+    "gradient_checkpointing": true,
+    "optimizer": "bitsandbytes PagedAdamW8bit (0.9, 0.95)",
+    "weights": "fp32 master, bf16 autocast",
+    "trainable_params": 1543714304,
+    "steps_done": 9114,
+    "time_cap_hit": false,
+    "first_loss_avg25": 0.9168,
+    "final_loss_avg25": 0.1521,
+    "train_hours": 11.2627,
+    "resumed_from_step": 0
+   },
+   "probe": {
+    "arm": "b15",
+    "steps_timed": 20,
+    "tokens_timed": 254877,
+    "seconds": 90.9,
+    "tokens_per_s": 2805.3,
+    "peak_mem_gb": 17.71,
+    "load_s": 3.5,
+    "micro": 2048,
+    "losses": [
+     0.705,
+     1.373,
+     0.674,
+     1.358,
+     1.292,
+     0.966,
+     0.695,
+     0.673,
+     0.782,
+     0.874,
+     0.801,
+     0.622,
+     0.645,
+     0.709,
+     0.713,
+     0.668,
+     0.658,
+     0.63,
+     0.354,
+     0.652,
+     0.546,
+     0.566,
+     0.609,
+     0.58
+    ]
+   },
+   "selection": {
+    "budget_tokens": 110332448,
+    "tokens": 110332379,
+    "examples": 341110,
+    "tiers": {
+     "edit": {
+      "kept": 1632,
+      "available": 1632
+     },
+     "synthetic_io": {
+      "kept": 20000,
+      "available": 20000
+     },
+     "variant1": {
+      "kept": 83246,
+      "available": 83246
+     },
+     "variant2": {
+      "kept": 83134,
+      "available": 83134
+     },
+     "variant3plus": {
+      "kept": 139354,
+      "available": 139354
+     },
+     "synthetic_io_rest": {
+      "kept": 13744,
+      "available": 22312
+     }
+    },
+    "by_src": {
+     "edit": 1632,
+     "english_asm:clang-O2": 81433,
+     "english_asm:gcc-O1": 83093,
+     "english_asm:gcc-O2": 58090,
+     "english_asm:gcc-Os": 83118,
+     "synthetic_io": 33744
+    },
+    "programs": 83246,
+    "dropped_over_max_len": 3551,
+    "seed": 1234,
+    "train_hours_target": 11.5,
+    "probe_tokens_per_s": 2805.3,
+    "src": "runs/smallmodel-r2/train.jsonl"
+   }
+  }
+ },
+ "gates": {
+  "a7b": {
+   "verified_chains_ge_15pct": false,
+   "more_win_taskgoals_per_gpu_h_than_untrained_7b": false,
+   "pass": false,
+   "verified_chains_vs_untrained_7b_27.23pct": 4.79
+  },
+  "b15": {
+   "verified_chains_ge_15pct": false,
+   "more_win_taskgoals_per_gpu_h_than_untrained_7b": false,
+   "pass": false,
+   "verified_chains_vs_untrained_7b_27.23pct": 7.71
+  }
+ },
+ "gpu_hour_note": "GPU-h incl. train = train + edit-eval hours (same accounting as smallmodel-r1/r2); untrained 7B is eval only."
+}

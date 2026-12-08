@@ -73,7 +73,7 @@ Rounds 7–9 tried to beat the best of five compiler settings on programs that
 already pass, under successively tighter checkers. Round 9's decision was
 Partial; its numbers are in `results/round9/SUMMARY.md`.
 
-Three follow-up experiments after round 9 are in technical reports 10–12:
+Four follow-up experiments after round 9 are in technical reports 10–13:
 
 - A repair loop that patched failing samples of the untrained 7B raised verified
   chains from 27.23% to 30.7%, but an equal budget of fresh samples reached
@@ -91,6 +91,14 @@ Three follow-up experiments after round 9 are in technical reports 10–12:
   not cheaper per GPU-hour. Training data and weights are not released
   (ExeBench functions keep mixed per-repo licenses). See
   [report 12](reports/report-12/index.html) and `results/runs/smallmodel-r2/`.
+- Bigger fine-tunes on the same 83,484-program data did not beat the untrained 7B.
+  A 7B QLoRA reached 4.79% verified edit chains and a 1.5B full fine-tune 7.71%,
+  against the untrained 7B's 27.23% (r2 0.5B: 8.73%). Including training, win
+  task-goals per GPU-hour were 0.78 and 0.60, against 9.69 for the untrained 7B.
+  Both arms failed both gates. The bright spot is the 1.5B's direct
+  English-to-assembly pass@5 of 16.7%. Training data, weights and adapters are
+  not released (ExeBench functions keep mixed per-repo licenses). See
+  [report 13](reports/report-13/index.html) and `results/runs/bigmodel-r3/`.
 
 ## Results
 
@@ -167,6 +175,7 @@ experiments after round 9 are in `results/runs/repair-pilot/`,
 | 10. Execution-feedback repair is a worse use of the budget than more samples | [report-10](https://abundantfrontier.org/lab/e2m/report-10/) | [reports/report-10](reports/report-10/index.html) |
 | 11. Search upgrades: bigger moves help size, llvm-mca guidance helps speed | [report-11](https://abundantfrontier.org/lab/e2m/report-11/) | [reports/report-11](reports/report-11/index.html) |
 | 12. A 0.5B fine-tune on 83k programs still is not a cheaper 7B | [report-12](https://abundantfrontier.org/lab/e2m/report-12/) | [reports/report-12](reports/report-12/index.html) |
+| 13. Bigger fine-tunes still do not beat the untrained 7B | [report-13](https://abundantfrontier.org/lab/e2m/report-13/) | [reports/report-13](reports/report-13/index.html) |
 
 The repo copies are the HTML sources (open them locally or through a static
 file server; `reports/style.css` is shared). `reports/CHANGELOG.md` lists
@@ -286,4 +295,4 @@ Each report has a "How to cite" section with BibTeX. For the project as a whole:
 }
 ```
 
-<sub>Last synced results as of 2026-12-06.</sub>
+<sub>Last synced results as of 2026-12-07.</sub>

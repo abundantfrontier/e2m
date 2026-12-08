@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>E2M technical report 13: Bigger fine-tunes still do not beat the untrained 7B (living paper) · Abundant Frontier Institute</title>
+<meta name="description" content="Living technical report: a Qwen2.5-Coder-7B-Instruct QLoRA and a Qwen2.5-Coder-1.5B-Instruct full fine-tune on the 83,484-program smallmodel-r2 data, compared with the untrained 7B and the two 0.5B fine-tunes on the held-out edit task. Scaling up the fine-tune did not beat the untrained 7B on verified chains or wins per GPU-hour, and the 7B QLoRA is worse than the untrained 7B at verified edits. Bright spot: the 1.5B reaches English-to-assembly pass@5 of 16.7%. Training data, weights and adapters are not released.">
+<meta name="citation_title" content="Bigger fine-tunes still do not beat the untrained 7B">
+<meta name="citation_author" content="Wilson, Boyd">
+<meta name="citation_publication_date" content="2026/12/07">
+<meta name="citation_technical_report_institution" content="Abundant Frontier Institute">
+<meta name="citation_technical_report_number" content="Revision 1">
+<meta name="citation_public_url" content="https://abundantfrontier.org/lab/e2m/report-13/">
+<link rel="stylesheet" href="../style.css">
+</head>
+<body>
+<nav class="nav"><div class="nav-in">
+<a class="brand" href="https://abundantfrontier.org/"><span class="e">🌾</span><span>Abundant Frontier Institute</span></a>
+<div class="nav-links"><a href="/lab/">Lab</a><a href="../concept/index.html" >Concept paper</a><a href="../report-1/index.html" >Technical report 1</a><a href="../report-2/index.html" >Technical report 2</a><a href="../report-3/index.html" >Technical report 3</a><a href="../report-4/index.html" >Technical report 4</a><a href="../report-5/index.html" >Technical report 5</a><a href="../report-6/index.html" >Technical report 6</a><a href="../report-7/index.html" >Technical report 7</a><a href="../report-8/index.html" >Technical report 8</a><a href="../report-9/index.html" >Technical report 9</a><a href="../report-10/index.html" >Technical report 10</a><a href="../report-11/index.html" >Technical report 11</a><a href="../report-13/index.html" class="cur">Technical report 12</a><span class="badge">Working paper</span></div>
+</div></nav>
+<main class="page">
+<header class="title">
+<div class="kicker">Technical report · thirteenth work product</div>
+<h1>Bigger fine-tunes still do not beat the untrained 7B</h1>
+<p class="sub">Technical report 13 of the <em>E2M</em> program. It covers two bigger fine-tunes on the same 83,484-program data set as <a href="../report-12/index.html">report 12</a>: a QLoRA of Qwen2.5-Coder-7B-Instruct (the same base as the untrained 7B baseline) and a full fine-tune of Qwen2.5-Coder-1.5B-Instruct (bigmodel-r3). Both are compared with the untrained 7B and with the two 0.5B fine-tunes. None of them is a from-scratch (random-init) run.</p>
+<p class="byline"><strong>Boyd Wilson</strong>, Abundant Frontier Institute and Omnibond Systems</p>
+<p class="meta">Living paper · Revision 1 · Last updated 7 December 2026 · Companion to the <a href="../concept/index.html">E2M concept paper</a> and earlier technical reports · All results are from one 24 GB RTX 3090 workstation · Code and data: <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a> · training data, weights and adapters not released</p>
+</header>
+
+<div class="draftbar"><b>Working paper.</b> You may cite it; see <a href="#cite">How to cite</a>. The numbers come from <code>results/runs/bigmodel-r3/</code> (<code>SUMMARY.md</code>, <code>RESULTS.json</code>, and the per-arm <code>data_card.json</code>, <code>train_stats.json</code>, <code>probe.json</code>, <code>gpu_hours.json</code>). The 0.5B rows come from <code>results/runs/smallmodel-r1/</code> and <code>results/runs/smallmodel-r2/</code>; the untrained 7B edit numbers are the baseline arm of <code>results/runs/repair-pilot/</code>. The two gates (at least 15% verified chains, and more win task-goals per GPU-hour than the untrained 7B, counting training) are the same as in report 12. No figure was re-scored for this page.</div>
+
+<div class="abstract"><h2>Abstract</h2>
+<p>Report 12 found that a 0.5B fine-tune on 83,484 unique programs was not close to the untrained Qwen2.5-Coder-7B-Instruct on the held-out edit task, and recommended going bigger in model size on the same data. This report runs that test with two arms: a QLoRA of the 7B itself, and a full fine-tune of a 1.5B. Both were evaluated with the report 10/12 protocol (146 held-out task-goals, k = 8, checker v3.1) under the same two gates.</p>
+<ol>
+<li><strong>Scaling up the fine-tune did not beat the untrained 7B on verified chains or on wins per GPU-hour.</strong>
+<ul>
+<li>Verified chains: 7B QLoRA 56/1,168 (4.79%), 1.5B 90/1,168 (7.71%), versus the untrained 7B's 318/1,168 (27.23%) and the r2 0.5B's 102/1,168 (8.73%).</li>
+<li>Win task-goals per GPU-hour, including training: 0.78 (7B QLoRA) and 0.60 (1.5B), versus 9.69 for the untrained 7B and 1.75 for the r2 0.5B.</li>
+<li>Both arms fail both gates.</li>
+</ul></li>
+<li><strong>The 7B QLoRA is worse than the untrained 7B at verified edits.</strong>
+<ul>
+<li>Fine-tuning the 7B on this data lowered its verified-chain rate from 27.23% to 4.79%, and its task-goals with a verified pass from 110 to 36. It did match the r2 0.5B on win task-goals (9), the most win chains of any fine-tune (14).</li>
+</ul></li>
+<li><strong>Bright spot: direct English-to-assembly.</strong>
+<ul>
+<li>On the 78-task held-out set, the 1.5B scored pass@5 16.7%, the best of the five rows (r2 0.5B 10.3%, 7B QLoRA 10.3%, untrained 7B 3.9%). Its pass@1 was 7.7%, below the r2 0.5B's 9.0%.</li>
+</ul></li>
+<li><strong>Training data, weights and adapters are not released.</strong>
+<ul>
+<li>The data is the ExeBench-derived smallmodel-r2 set, whose C functions keep mixed per-repo licenses. This report publishes counts, scores, code and the license note.</li>
+</ul></li>
+</ol>
+</div>
+
+<nav class="toc" aria-label="Contents"><div class="toc-title">Contents</div><ol>
+<li><a href="#s1"><span class="n">1</span>Question</a></li>
+<li><a href="#s2"><span class="n">2</span>Setup</a></li>
+<li><a href="#s3"><span class="n">3</span>Training data and selection</a></li>
+<li><a href="#s4"><span class="n">4</span>Results</a></li>
+<li><a href="#s5"><span class="n">5</span>Caveats</a></li>
+<li><a href="#s6"><span class="n">6</span>Verdict</a></li>
+<li><a href="#s7"><span class="n">7</span>What is public</a></li>
+<li><a href="#cite"><span class="n"></span>How to cite</a></li>
+<li><a href="#revhist"><span class="n"></span>Revision history</a></li>
+</ol></nav>
+
+<h2 id="s1"><span class="n">1</span>Question <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<p>Report 12 asked whether a small fine-tuned model could compete with the untrained 7B. Going from 2,936 to 83,484 unique programs raised the 0.5B's verified chains only from 5.91% to 8.73%, which suggested the 0.5B was limited by model size rather than by data. The follow-up question was: <strong>does a bigger fine-tuned model, trained on the same 83k-program data, beat the untrained 7B?</strong></p>
+<p>The gates are unchanged from report 12. A fine-tune passes only if it reaches at least 15% verified chains and produces more win task-goals per GPU-hour than the untrained 7B, counting the fine-tune's training time. The 7B QLoRA is also compared directly with its own starting point, the untrained 7B's 27.23%.</p>
+
+<h2 id="s2"><span class="n">2</span>Setup <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<h3 id="s2-1"><span class="n">2.1</span>Arms and training <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h3>
+<p>Both arms ran back to back on one 24 GB RTX 3090, 7B QLoRA first. A short probe measured training throughput on real batches (non-padding tokens per second), and each arm's data subset was sized to fit about 10–12 GPU-hours of training at that speed, with a 5% margin.</p>
+<div class="tw"><table><caption>Table 1. Training setup per arm. Sources: <code>results/runs/bigmodel-r3/a7b/</code> and <code>b15/</code> (<code>train_stats.json</code>, <code>probe.json</code>).</caption><thead><tr><th></th><th>7B QLoRA (a7b)</th><th>1.5B full fine-tune (b15)</th></tr></thead><tbody>
+<tr><td>Base model</td><td>Qwen2.5-Coder-7B-Instruct (same base as the untrained 7B)</td><td>Qwen2.5-Coder-1.5B-Instruct</td></tr>
+<tr><td>Method</td><td>QLoRA: 4-bit NF4 base, double quantization, bf16 compute; LoRA rank 64, alpha 128, dropout 0; all attention and MLP projections</td><td>Full fine-tune: fp32 master weights, bf16 autocast; bitsandbytes paged 8-bit AdamW</td></tr>
+<tr><td>Trainable parameters</td><td>161,480,704</td><td>1,543,714,304</td></tr>
+<tr><td>Learning rate</td><td>1×10<sup>−4</sup></td><td>1×10<sup>−5</sup></td></tr>
+<tr><td>Schedule</td><td colspan="2">Linear warmup (1/30 of steps), then cosine decay to 0.1×; gradient clipping 1.0; gradient checkpointing</td></tr>
+<tr><td>Batch</td><td>16,384 tokens per optimizer step; 4,096-token micro-batches</td><td>16,384 tokens per optimizer step; 2,048-token micro-batches</td></tr>
+<tr><td>Length cap</td><td colspan="2">2,048 tokens (3,551 examples over the cap dropped, as in r2)</td></tr>
+<tr><td>Probe throughput</td><td>937 tok/s (peak 19.2 GB)</td><td>2,805 tok/s (peak 17.7 GB)</td></tr>
+<tr><td>Epochs / steps</td><td>1 / 2,787</td><td>1 / 9,114</td></tr>
+<tr><td>Training loss (first → last 25-step average)</td><td>0.73 → 0.20</td><td>0.92 → 0.15</td></tr>
+<tr><td>Training GPU-hours</td><td>10.19</td><td>11.26</td></tr>
+</tbody></table></div>
+<p>Neither arm hit its time cap, and neither resumed from a training checkpoint.</p>
+
+<h3 id="s2-2"><span class="n">2.2</span>Evaluation protocol <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h3>
+<p>Both arms used the repair-pilot baseline protocol from reports 10 and 12: 146 held-out task-goals (a held-out task paired with a size or speed goal), k = 8 samples each, temperature 0.8, top-p 0.95, 1,024 new tokens, and the round-9 edit prompt. A chain is <em>verified</em> when it passes all harness tests and checker v3.1 at 2,000 inputs. A <em>win</em> is a verified chain that also beats the compiler bar for its goal and passes a 5,000-input re-check. Direct English-to-assembly was scored separately with the usual <code>eval_generate</code> tests-only protocol on the 78-task held-out set.</p>
+<p>The 7B QLoRA generated with its 4-bit base and the adapter left unmerged, the same 4-bit loading as the untrained 7B baseline. The 1.5B generated in bf16.</p>
+
+<h2 id="s3"><span class="n">3</span>Training data and selection <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<p>Both arms drew from the smallmodel-r2 training file (<code>runs/smallmodel-r2/train.jsonl</code>, 435,448 examples): 391,427 English-to-assembly examples from 83,484 unique ExeBench programs compiled up to five ways (gcc <code>-O0</code>, <code>-O1</code>, <code>-O2</code>, <code>-Os</code>; clang <code>-O2</code>), 42,349 synthetic (English, program, input, output) examples, and 1,672 round-9 verified edit pairs. After the 2,048-token cap, 431,897 examples (149.3M tokens) remain. Held-out task ids in training: 0. The build is described in <a href="../report-12/index.html">report 12</a>.</p>
+<p>The selection was deterministic (seed 1234) and filled tiers in order until the token budget was used:</p>
+<ul>
+<li><strong>7B QLoRA</strong> (budget 33.7M tokens for a 10.5 h target): all 1,632 edit pairs under the cap, 10,000 synthetic input/output examples, then one compiler variant for each of 83,246 programs (preferring gcc <code>-O2</code>, then clang <code>-O2</code>, gcc <code>-O1</code>, gcc <code>-Os</code>), then a second variant for 9,366 programs (preferring gcc <code>-Os</code>). Never gcc <code>-O0</code>. Total: 104,244 examples, 33.66M tokens. By source: gcc <code>-O2</code> 58,090, clang <code>-O2</code> 24,694, gcc <code>-Os</code> 9,421, gcc <code>-O1</code> 407, synthetic 10,000, edit pairs 1,632.</li>
+<li><strong>1.5B full fine-tune</strong> (budget 110.3M tokens for an 11.5 h target): all 1,632 edit pairs, 20,000 synthetic examples, then every non-<code>-O0</code> compiler variant of all 83,246 programs, then 13,744 more synthetic examples. gcc <code>-O0</code> was dropped entirely. Total: 341,110 examples, 110.33M tokens (79% of the 431,897 usable r2 examples). By source: gcc <code>-Os</code> 83,118, clang <code>-O2</code> 81,433, gcc <code>-O1</code> 83,093, gcc <code>-O2</code> 58,090, synthetic 33,744, edit pairs 1,632.</li>
+</ul>
+<p>The per-arm selection summaries are in <code>results/runs/bigmodel-r3/a7b/data_card.json</code> and <code>b15/data_card.json</code> (field <code>bigmodel_r3_selection</code>). The index lists of selected rows are kept with the run.</p>
+
+<h2 id="s4"><span class="n">4</span>Results <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<h3 id="s4-1"><span class="n">4.1</span>Held-out edit task <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h3>
+<div class="tw"><table><caption>Table 2. Held-out edit task, 146 task-goals, k = 8 (1,168 chains). Verified means all tests plus v3.1. A win also beats the compiler bar and the 5,000-input re-check. Per-GPU-hour figures count training plus edit-eval hours; the untrained 7B's hours are eval only. Sources: <code>results/runs/bigmodel-r3/RESULTS.json</code>, <code>smallmodel-r1/</code>, <code>smallmodel-r2/</code>, repair-pilot baseline.</caption><thead><tr><th></th><th class="num">Untrained 7B</th><th class="num">r1 0.5B</th><th class="num">r2 0.5B</th><th class="num">7B QLoRA</th><th class="num">1.5B full FT</th></tr></thead><tbody>
+<tr><td>Verified chains</td><td class="num">318/1,168 (27.23%)</td><td class="num">69/1,168 (5.91%)</td><td class="num">102/1,168 (8.73%)</td><td class="num">56/1,168 (4.79%)</td><td class="num">90/1,168 (7.71%)</td></tr>
+<tr><td>Task-goals with a verified pass</td><td class="num">110/146</td><td class="num">25/146</td><td class="num">49/146</td><td class="num">36/146</td><td class="num">47/146</td></tr>
+<tr><td>Verified win chains</td><td class="num">6</td><td class="num">1</td><td class="num">9</td><td class="num">14</td><td class="num">9</td></tr>
+<tr><td>Task-goals with a verified win</td><td class="num">5</td><td class="num">1</td><td class="num">9</td><td class="num">9</td><td class="num">7</td></tr>
+<tr><td>GPU-h, training</td><td class="num">0</td><td class="num">0.26</td><td class="num">4.94</td><td class="num">10.19</td><td class="num">11.26</td></tr>
+<tr><td>GPU-h, edit eval</td><td class="num">0.52</td><td class="num">0.25</td><td class="num">0.20</td><td class="num">1.37</td><td class="num">0.46</td></tr>
+<tr><td>Verified samples / GPU-h, incl. training</td><td class="num">616.2</td><td class="num">135.4</td><td class="num">19.8</td><td class="num">4.84</td><td class="num">7.68</td></tr>
+<tr><td>Win task-goals / GPU-h, incl. training</td><td class="num">9.69</td><td class="num">1.96</td><td class="num">1.75</td><td class="num">0.78</td><td class="num">0.60</td></tr>
+</tbody></table></div>
+<p>The 7B QLoRA's edit-eval hours (1.37) include 0.12 GPU-hours from a first generation attempt that ran out of memory (see §5). Tests-only passes were 85 for the 7B QLoRA and 121 for the 1.5B, against 141 for the r2 0.5B; no arm had empty replies.</p>
+
+<h3 id="s4-2"><span class="n">4.2</span>Gates <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h3>
+<div class="tw"><table><caption>Table 3. Pre-registered gates, same as report 12.</caption><thead><tr><th>Arm</th><th class="num">Verified chains (≥ 15%)</th><th class="num">Win task-goals / GPU-h (&gt; 9.69)</th><th>Result</th></tr></thead><tbody>
+<tr><td>7B QLoRA</td><td class="num">4.79%</td><td class="num">0.78</td><td>Fail</td></tr>
+<tr><td>1.5B full fine-tune</td><td class="num">7.71%</td><td class="num">0.60</td><td>Fail</td></tr>
+</tbody></table></div>
+
+<h3 id="s4-3"><span class="n">4.3</span>Win task-goals <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h3>
+<ul>
+<li><strong>7B QLoRA (9):</strong> <code>he146_special_filter</code>, <code>he36_fizz_buzz</code>, <code>he3_below_zero</code>, <code>he66_digit_sum_upper</code>, <code>he82_prime_length</code>, <code>he8_sum_product</code>, <code>mbpp17_square_perimeter</code>, <code>mbpp244_next_square</code>, <code>mbpp32_max_prime_factor</code>; all size.</li>
+<li><strong>1.5B full fine-tune (7):</strong> <code>he121_sum_odd_even_idx</code> (size and speed), <code>he43_pairs_sum_to_zero</code>, <code>he78_hex_key</code>, <code>he85_sum_even_odd_idx</code>, <code>mbpp17_square_perimeter</code>, <code>mbpp8_square_nums</code>; size except the one speed win.</li>
+<li><strong>r2 0.5B (9), for comparison:</strong> <code>he152_compare_scores</code>, <code>he26_remove_duplicates</code>, <code>he3_below_zero</code>, <code>he43_pairs_sum_to_zero</code>, <code>he56_correct_bracketing</code>, <code>he72_will_it_fly</code>, <code>mbpp17_square_perimeter</code>, <code>mbpp234_cube_volume</code> (size), <code>mbpp224_count_set_bits</code> (speed).</li>
+</ul>
+<p>Only <code>mbpp17_square_perimeter</code> appears in all three fine-tune lists.</p>
+
+<h3 id="s4-4"><span class="n">4.4</span>Direct English-to-assembly <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h3>
+<div class="tw"><table><caption>Table 4. Direct English-to-assembly on the held-out set, tests only. The r1 0.5B scored 58 of 78 tasks; every other row scored all 78.</caption><thead><tr><th></th><th class="num">Untrained 7B</th><th class="num">r1 0.5B (n = 58)</th><th class="num">r2 0.5B</th><th class="num">7B QLoRA</th><th class="num">1.5B full FT</th></tr></thead><tbody>
+<tr><td>pass@1</td><td class="num">0%</td><td class="num">1.7%</td><td class="num">9.0%</td><td class="num">5.1%</td><td class="num">7.7%</td></tr>
+<tr><td>pass@5</td><td class="num">3.9%</td><td class="num">3.4%</td><td class="num">10.3%</td><td class="num">10.3%</td><td class="num">16.7%</td></tr>
+<tr><td>Greedy passes</td><td class="num">0</td><td class="num">1</td><td class="num">7</td><td class="num">4</td><td class="num">6</td></tr>
+</tbody></table></div>
+<p>The 1.5B's pass@5 of 16.7% is the best English-to-assembly result of the five rows, and the only bright spot in this comparison. Its pass@1 (7.7%) is below the r2 0.5B's 9.0%, so the gain shows up when several samples are allowed. On the greedy decode, the 1.5B's 72 failures were 51 wrong answers, 8 that did not assemble, 7 crashes and 6 timeouts; the 7B QLoRA's 74 were 62 wrong answers, 8 crashes, 2 that did not assemble and 2 timeouts.</p>
+
+<h2 id="s5"><span class="n">5</span>Caveats <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<ul>
+<li><strong>Crashed first attempt and resume (7B QLoRA edit eval).</strong> The first 7B QLoRA edit generation (Dec 7, 00:58–01:05 PT), with 3 task-goals × k = 8 per batch, ran out of GPU memory after 12 of 146 task-goals. A rerun resumed from those 12 task-goals, one task-goal per call with k = 8, with a fallback to 2 × 4 or 8 × 1 sample sub-calls on out-of-memory. No fallback was needed: all 134 rerun task-goals were generated at 8 samples per call. The 0.12 GPU-hours of the crashed attempt are counted in the 7B QLoRA's edit-eval hours.</li>
+<li><strong>Seed change.</strong> Sampling settings are unchanged (temperature 0.8, top-p 0.95, 1,024 new tokens, k = 8). The rerun seeds each task-goal with 1,000 plus its own job index, rather than the seed of its original 3-task-goal batch, so the 134 rerun task-goals draw different random samples than the original batching would have produced. The first 12 task-goals are unchanged.</li>
+<li><strong>4-bit base with an unmerged adapter.</strong> The 7B QLoRA generated with a 4-bit base and an unmerged LoRA adapter. This matches the untrained 7B baseline's 4-bit loading, but it is slower per sample than the bf16 generation used for the 0.5B and 1.5B, which is part of why its edit eval took 1.37 GPU-hours.</li>
+<li><strong>GPU-hours are lock-held wall-clock hours</strong> on the same RTX 3090, not isolated kernel time. The untrained 7B's hours are eval only; every fine-tune's hours include training.</li>
+<li>The 7B QLoRA trained on 33.7M tokens and the 1.5B on 110.3M, against 149.3M for the r2 0.5B, because each was sized to about 10–12 GPU-hours. A 7B QLoRA on the full r2 set was not tried.</li>
+<li>Wins are verified plus the compiler bar plus the 5,000-input v3.1 re-check. The round-9 held-back audit generators were not re-run on these wins.</li>
+<li>These are fine-tunes of already trained models, not from-scratch (random-init) runs.</li>
+</ul>
+
+<h2 id="s6"><span class="n">6</span>Verdict <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<p><strong>Scaling up the fine-tune did not beat the untrained 7B.</strong> Neither bigger arm reached 15% verified chains (7B QLoRA 4.79%, 1.5B 7.71%), and both are far below the untrained 7B's 27.23%. Including training, both produce fewer win task-goals per GPU-hour than the untrained 7B (0.78 and 0.60 versus 9.69) and fewer than the r2 0.5B (1.75). Both gates fail for both arms.</p>
+<p>The 7B QLoRA is the clearest negative result: fine-tuning the 7B on this data made it worse at verified edits than leaving it untrained (4.79% versus 27.23% verified chains; 36 versus 110 task-goals with a verified pass). Its 9 win task-goals only match the r2 0.5B. The 1.5B full fine-tune landed between the two 0.5B runs on verified chains (7.71%, versus 5.91% and 8.73%), so a 3× larger model on nearly the same data did not close the gap either.</p>
+<p>The bright spot is direct English-to-assembly, where the 1.5B's pass@5 of 16.7% is the best of all five rows. That is a generation-from-spec result, not an edit result, and it does not change the gate outcomes.</p>
+
+<h2 id="s7"><span class="n">7</span>What is public <span class="upd" title="Section last changed">updated 7 Dec 2026</span></h2>
+<p>The public repository is <a href="https://github.com/abundantfrontier/e2m">github.com/abundantfrontier/e2m</a>. This report is published with the summary artifacts under <code>results/runs/bigmodel-r3/</code> (<code>SUMMARY.md</code>, <code>RESULTS.json</code>, and the per-arm <code>data_card.json</code>, <code>train_stats.json</code>, <code>probe.json</code> and <code>gpu_hours.json</code>), the code (<code>e2m/big/bigmodel.py</code>), and the license note at <code>docs/big75k-licenses.md</code>. The training set (ExeBench-derived C source, assembly, English specs, and <code>train.jsonl</code>), the selected-row index lists, checkpoints, fine-tuned weights, the LoRA adapter, and raw generations are not published, because the ExeBench function bodies keep their original GitHub licenses, which are mixed (including GPL and unlicensed repos). English descriptions and the Qwen2.5-Coder base models are Apache-2.0.</p>
+
+<h2 id="cite">How to cite</h2>
+<p>This is a working paper. It is shared so others can read, discuss and cite it, and it is updated as the work moves forward. Please cite the revision you read, give its date, and say when you accessed the page. Earlier revisions are listed in the revision history. Results here have not been peer reviewed.</p>
+<p class="cite-ref">Wilson, B. (2026). <em>Bigger fine-tunes still do not beat the untrained 7B</em> (Working paper, Revision 1, 7 December 2026). Abundant Frontier Institute. <a href="https://abundantfrontier.org/lab/e2m/report-13/">https://abundantfrontier.org/lab/e2m/report-13/</a></p>
+<pre class="cite-bib"><code>@techreport{wilson2026e2mreport13,
+  author      = {Wilson, Boyd},
+  title       = {Bigger fine-tunes still do not beat the untrained 7B},
+  institution = {Abundant Frontier Institute},
+  type        = {Working paper},
+  number      = {Revision 1},
+  year        = {2026},
+  month       = {dec},
+  url         = {https://abundantfrontier.org/lab/e2m/report-13/},
+  note        = {Living document; last updated 7 December 2026. Accessed YYYY-MM-DD}
+}</code></pre>
+
+<section class="revhist" id="revhist">
+<h2>Revision history</h2>
+<ol>
+<li><b>Revision 1</b> <span class="when">7 December 2026 (America/Los_Angeles)</span><br>First version of technical report 13: a 7B QLoRA and a 1.5B full fine-tune on the smallmodel-r2 data versus the untrained 7B and the two 0.5B fine-tunes. Verified edit chains were 4.79% (7B QLoRA) and 7.71% (1.5B), versus 27.23% for the untrained 7B and 8.73% for the r2 0.5B. Win task-goals per GPU-hour including training were 0.78 and 0.60, versus 9.69. Both arms failed both gates. The 1.5B reached English-to-assembly pass@5 16.7%. Training data, weights and adapters are not released. Numbers come from <code>results/runs/bigmodel-r3/</code>.</li>
+</ol>
+</section>
+
+</main>
+<footer>Living paper · Revision 1 · Last updated 7 December 2026 · Abundant Frontier Institute Lab · Working paper · <a href="../report-12/index.html">Technical report 12</a> · <a href="../report-11/index.html">Technical report 11</a> · <a href="../report-10/index.html">Technical report 10</a> · <a href="../report-9/index.html">Technical report 9</a> · <a href="../concept/index.html">Concept paper</a></footer>
+</body>
+</html>

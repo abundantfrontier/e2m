@@ -24,6 +24,8 @@ Files larger than the repository limits are left out. Each can be rebuilt from t
 | `data/variants.jsonl` | 19.5 MB | starter sweep output; `python -m e2m.data.sweep` (docs/DATA.md) |
 | `e2m/big/run_big.sh` | 3.0 KB | workstation launch wrapper; not published |
 | `e2m/big/run_r2.sh` | 6.0 KB | workstation launch wrapper; not published |
+| `e2m/big/run_r3.sh` | 6.2 KB | workstation launch wrapper; not published |
+| `e2m/big/run_r3_a7bgen.sh` | 3.4 KB | workstation launch wrapper; not published |
 | `e2m/loop/smallmodel_run.sh` | 2.3 KB | workstation launch wrapper; not published |
 | `runs/asm-distill-7b-v2/eval.jsonl` | 701.4 KB | per-task outputs; kept with the run, not published |
 | `runs/asm-distill-7b-v2/loss.jsonl` | 5.7 KB | per-task outputs; kept with the run, not published |

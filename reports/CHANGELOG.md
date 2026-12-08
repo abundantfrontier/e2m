@@ -2,6 +2,12 @@
 
 Dates are America/Los_Angeles.
 
+## Revision 1 (report-13, new) — 7 December 2026
+
+- `report-13/index.html` (new, Revision 1): technical report 13, bigger fine-tunes on the smallmodel-r2 data. A 7B QLoRA reached 4.79% verified edit chains and a 1.5B full fine-tune 7.71%, versus 27.23% for the untrained 7B and 8.73% for the r2 0.5B. Win task-goals per GPU-hour including training were 0.78 and 0.60, versus 9.69 for the untrained 7B. Both arms failed both gates. The 1.5B reached direct English-to-assembly pass@5 16.7%. Training data, weights and adapters are not released, because ExeBench function bodies keep mixed per-repo licenses. Number sources: `runs/bigmodel-r3/` (`SUMMARY.md`, `RESULTS.json`, per-arm `data_card.json`, `train_stats.json`, `probe.json`, `gpu_hours.json`).
+- `concept/index.html`, `report-1/index.html` through `report-12/index.html`: added a "Technical report 13" nav link only. Revision numbers, dates and body text are unchanged (no content change).
+- Lab index (`/lab/index.html`): a card for technical report 13 in the E2M `PROJECTS` array is requested of the Lab publisher (afi), the same way as for reports 9–12.
+
 ## Revision 1 (report-10, report-11, report-12, new) — 6 December 2026
 
 - `report-10/index.html` (new, Revision 1): technical report 10, the repair-loop pilot on the untrained 7B. Repair raised verified chains from 27.23% to 30.7%, but an equal budget of fresh samples reached 52.68%. Both pre-registered kill rules fire, so the decision is drop. One audited repaired size win, zero audit failures. Number sources: `runs/repair-pilot/SUMMARY.md` and `RESULTS.json`.
